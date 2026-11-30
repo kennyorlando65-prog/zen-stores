@@ -2,9 +2,6 @@ import { Routes, Route, useLocation, Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import { useStore } from './lib/store-context';
-import { useAuth } from './lib/auth-context';
-import { Notice } from './components/ui';
 
 import Home from './pages/Home';
 import Product from './pages/Product';
@@ -28,31 +25,6 @@ function ScrollToTop() {
   return null;
 }
 
-/** Shown above the storefront while the admin has not opened the store yet. */
-function ClosedBanner() {
-  const { settings } = useStore();
-  const { isAdmin } = useAuth();
-  const { pathname } = useLocation();
-
-  if (!settings || settings.store_open) return null;
-  if (pathname.startsWith('/admin') || pathname.startsWith('/staff') || pathname.startsWith('/vendor')) {
-    return null;
-  }
-
-  return (
-    <div className="shell pt-4">
-      <Notice tone="warn" title="The store is not open yet">
-        {settings.store_closed_message}{' '}
-        {isAdmin && (
-          <Link to="/admin" className="font-semibold underline">
-            Open it in the admin panel
-          </Link>
-        )}
-      </Notice>
-    </div>
-  );
-}
-
 function NotFound() {
   return (
     <div className="shell py-24 text-center">
@@ -69,7 +41,6 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <Header />
-      <ClosedBanner />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />

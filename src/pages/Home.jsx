@@ -82,7 +82,7 @@ export default function Home() {
       <section className="shell pt-8 sm:pt-12">
         <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <p className="eyebrow mb-3">Pre-order \u00b7 Pinduoduo \u2192 Nigeria</p>
+            <p className="eyebrow mb-3">Pre-order · Pinduoduo → Nigeria</p>
             <h1 className="h1">
               We buy from Pinduoduo
               <br />
@@ -109,7 +109,7 @@ export default function Home() {
               </div>
               <div>
                 <dt className="text-[11px] uppercase tracking-wider text-muted">Air transit</dt>
-                <dd className="mt-1 text-[15px] font-semibold">14\u201321 days</dd>
+                <dd className="mt-1 text-[15px] font-semibold">14–21 days</dd>
               </div>
               <div>
                 <dt className="text-[11px] uppercase tracking-wider text-muted">Service fee</dt>
@@ -123,7 +123,7 @@ export default function Home() {
           <div className="relative">
             <div className="overflow-hidden rounded-[26px] border border-line bg-sand">
               <img
-                src="https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v6/zen_product_shots.png"
+                src="https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/headphones.jpg"
                 alt="Wireless over-ear headphones"
                 className="aspect-[4/3] w-full object-cover"
               />
@@ -201,14 +201,14 @@ export default function Home() {
               onClick={() => setLane('air')}
               className={`chip shrink-0 ${lane === 'air' ? 'chip-on' : ''}`}
             >
-              Air \u00b7 14\u201321 days
+              Air · 14–21 days
             </button>
             <button
               type="button"
               onClick={() => setLane('sea')}
               className={`chip shrink-0 ${lane === 'sea' ? 'chip-on' : ''}`}
             >
-              Sea \u00b7 2\u20133 months
+              Sea · 2–3 months
             </button>
             <span className="mx-1 hidden w-px shrink-0 self-stretch bg-line sm:block" />
             <button
@@ -298,7 +298,7 @@ export default function Home() {
 
             <div className="rounded-xl2 border border-line bg-cream p-5">
               <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-muted">
-                Worked example \u00b7 phone holder, 0.3 kg, Air GZ \u2192 Lagos
+                Worked example · phone holder, 0.3 kg, Air GZ → Lagos
               </p>
               <div className="divide-y divide-line/70">
                 <div className="prow">
@@ -311,12 +311,12 @@ export default function Home() {
                 </div>
                 <div className="prow">
                   <span className="text-ink2">
-                    Shipping <span className="text-[12px] text-muted">0.3 kg \u00d7 {naira(airRate)}</span>
+                    Shipping <span className="text-[12px] text-muted">0.3 kg × {naira(airRate)}</span>
                   </span>
                   <span className="tnum">{naira(5145)}</span>
                 </div>
                 <div className="prow">
-                  <span className="text-ink2">Local courier \u00b7 Lagos Mainland</span>
+                  <span className="text-ink2">Local courier · Lagos Mainland</span>
                   <span className="tnum">{naira(1605)}</span>
                 </div>
               </div>
@@ -334,7 +334,7 @@ export default function Home() {
           <SectionHead
             eyebrow="Popular this cycle"
             title="Good first orders"
-            body="Light, cheap and easy to ship \u2014 the kind of thing that makes a first pre-order painless."
+            body="Light, cheap and easy to ship — the kind of thing that makes a first pre-order painless."
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {featured.map((p) => (
