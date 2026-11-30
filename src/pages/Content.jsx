@@ -16,7 +16,7 @@ export function HowItWorks() {
     {
       n: '02',
       title: 'We buy it from the supplier',
-      body: 'We place the order on Pinduoduo with our own account. When it is bought, you get an email saying so \u2014 and from that point the item is no longer refundable, because the supplier is already shipping it.',
+      body: 'We place the order on Pinduoduo with our own account. When it is bought, you get an email saying so — and from that point the item is no longer refundable, because the supplier is already shipping it.',
     },
     {
       n: '03',
@@ -26,12 +26,12 @@ export function HowItWorks() {
     {
       n: '04',
       title: 'It flies or sails',
-      body: 'Air takes 14\u201321 days. Sea takes 2\u20133 months and is only offered on products the admin has marked as sea-eligible. A product never switches route after you order.',
+      body: 'Air takes 14–21 days. Sea takes 2–3 months and is only offered on products the admin has marked as sea-eligible. A product never switches route after you order.',
     },
     {
       n: '05',
       title: 'Clearance and local delivery',
-      body: 'Your share of clearance is already in the shipping line. Once it lands, a courier brings it to the address you gave \u2014 charged once per order, not per parcel.',
+      body: 'Your share of clearance is already in the shipping line. Once it lands, a courier brings it to the address you gave — charged once per order, not per parcel.',
     },
   ];
 
@@ -71,14 +71,14 @@ export function HowItWorks() {
             <div>
               <dt className="font-semibold">Service fee</dt>
               <dd className="text-muted">
-                A percentage of the cost price \u2014 {settings?.default_service_fee_pct ?? 20}% by
+                A percentage of the cost price — {settings?.default_service_fee_pct ?? 20}% by
                 default. This is what we charge for buying, checking and handling the item.
               </dd>
             </div>
             <div>
               <dt className="font-semibold">Shipping</dt>
               <dd className="text-muted">
-                Actual weight \u00d7 the rate for your route. No rounding up to the next kilogram. CBM
+                Actual weight × the rate for your route. No rounding up to the next kilogram. CBM
                 products are charged by volume instead, and the full amount is shown on the product
                 page before you check out.
               </dd>
@@ -109,7 +109,7 @@ export function HowItWorks() {
             </div>
             <div className="prow">
               <span className="text-ink2">
-                Shipping <span className="text-[12px] text-muted">0.3 kg \u00d7 {naira(air)}</span>
+                Shipping <span className="text-[12px] text-muted">0.3 kg × {naira(air)}</span>
               </span>
               <span className="tnum">{naira(5145)}</span>
             </div>
@@ -132,13 +132,13 @@ export function HowItWorks() {
       <div className="mt-12">
         <SectionHead
           eyebrow="Two routes"
-          title="Air or sea \u2014 never both in one parcel"
+          title="Air or sea — never both in one parcel"
           body="A product belongs to one route. If your cart has items from Guangzhou and Hong Kong, they travel as two separate shipments and are charged separately. The courier is still charged once."
         />
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="card p-5">
             <p className="text-[15px] font-semibold">Air</p>
-            <p className="mt-1 text-[12.5px] text-muted">14\u201321 days \u00b7 the default</p>
+            <p className="mt-1 text-[12.5px] text-muted">14–21 days · the default</p>
             <p className="mt-3 text-[13px] leading-relaxed text-muted">
               Flies from Guangzhou or Hong Kong to Lagos or Kano. Charged per kilogram of actual
               weight. Best for anything you want within a month.
@@ -146,7 +146,7 @@ export function HowItWorks() {
           </div>
           <div className="card p-5">
             <p className="text-[15px] font-semibold">Sea</p>
-            <p className="mt-1 text-[12.5px] text-muted">2\u20133 months \u00b7 selected products only</p>
+            <p className="mt-1 text-[12.5px] text-muted">2–3 months · selected products only</p>
             <p className="mt-3 text-[13px] leading-relaxed text-muted">
               Cheaper per kilogram, much slower. Has a {settings?.sea_min_kg ?? 20} kg minimum per
               shipment. Only offered on products the admin has marked as sea-eligible.
@@ -160,10 +160,10 @@ export function HowItWorks() {
           What we will never do
         </h2>
         <ul className="mt-4 grid gap-2.5 text-[13px] leading-relaxed text-white/75 sm:grid-cols-2">
-          <li>\u00b7 Ask you to pay a different account than the one on your order page.</li>
-          <li>\u00b7 Add a fee after you have paid.</li>
-          <li>\u00b7 Round your weight up to the next kilogram.</li>
-          <li>\u00b7 Substitute a different item if yours is out of stock \u2014 you get a full refund.</li>
+          <li>· Ask you to pay a different account than the one on your order page.</li>
+          <li>· Add a fee after you have paid.</li>
+          <li>· Round your weight up to the next kilogram.</li>
+          <li>· Substitute a different item if yours is out of stock — you get a full refund.</li>
         </ul>
         <Link to="/" className="btn mt-6 bg-white text-ink hover:bg-white/90">
           Browse the catalogue
@@ -178,15 +178,15 @@ export function ShippingRates() {
   if (!settings) return null;
 
   const airRows = [
-    { label: 'Guangzhou \u2192 Lagos', rate: settings.air_gz_lagos },
-    { label: 'Hong Kong \u2192 Lagos', rate: settings.air_hk_lagos },
-    { label: 'Guangzhou \u2192 Kano', rate: settings.air_gz_kano },
-    { label: 'Hong Kong \u2192 Kano', rate: settings.air_hk_kano },
+    { label: 'Guangzhou → Lagos', rate: settings.air_gz_lagos },
+    { label: 'Hong Kong → Lagos', rate: settings.air_hk_lagos },
+    { label: 'Guangzhou → Kano', rate: settings.air_gz_kano },
+    { label: 'Hong Kong → Kano', rate: settings.air_hk_kano },
   ];
 
   const seaRows = [
-    { label: 'Sea \u2192 Lagos', rate: settings.sea_lagos },
-    { label: 'Sea \u2192 Kano', rate: settings.sea_kano },
+    { label: 'Sea → Lagos', rate: settings.sea_lagos },
+    { label: 'Sea → Kano', rate: settings.sea_kano },
   ];
 
   return (
@@ -197,14 +197,14 @@ export function ShippingRates() {
         <p className="text-[15px] leading-relaxed text-ink2">
           These are the rates the admin has set right now. They are charged on actual weight with
           no rounding up. If a rate changes, the new rate applies to orders placed after the change
-          \u2014 never to an order you have already paid for.
+          — never to an order you have already paid for.
         </p>
       </div>
 
       <div className="mt-9 grid gap-6 lg:grid-cols-2">
         <div className="card p-5">
           <h2 className="h3 mb-1">Air freight</h2>
-          <p className="mb-4 text-[12.5px] text-muted">14\u201321 days \u00b7 charged per kilogram</p>
+          <p className="mb-4 text-[12.5px] text-muted">14–21 days · charged per kilogram</p>
           <div className="divide-y divide-line/70">
             {airRows.map((r) => (
               <div key={r.label} className="prow">
@@ -218,7 +218,7 @@ export function ShippingRates() {
         <div className="card p-5">
           <h2 className="h3 mb-1">Sea freight</h2>
           <p className="mb-4 text-[12.5px] text-muted">
-            2\u20133 months \u00b7 {settings.sea_min_kg} kg minimum per shipment
+            2–3 months · {settings.sea_min_kg} kg minimum per shipment
           </p>
           <div className="divide-y divide-line/70">
             {seaRows.map((r) => (
@@ -237,7 +237,7 @@ export function ShippingRates() {
         <div className="card p-5">
           <h2 className="h3 mb-1">Sea by volume (CBM)</h2>
           <p className="mb-4 text-[12.5px] text-muted">
-            For bulky items \u00b7 charged per cubic metre, clearance included
+            For bulky items · charged per cubic metre, clearance included
           </p>
           <div className="divide-y divide-line/70">
             <div className="prow">
@@ -250,7 +250,7 @@ export function ShippingRates() {
             </div>
           </div>
           <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-            CBM products are sea-only \u2014 air is not available for them. The full shipping cost is
+            CBM products are sea-only — air is not available for them. The full shipping cost is
             shown on the product page before you check out.
           </p>
         </div>
@@ -302,7 +302,7 @@ export function ShippingRates() {
                     })}
                   </td>
                   <td className="text-muted">
-                    {c.eta_days_min}\u2013{c.eta_days_max} days
+                    {c.eta_days_min}–{c.eta_days_max} days
                   </td>
                 </tr>
               ))}
@@ -321,12 +321,12 @@ export function Refunds() {
         <p className="eyebrow mb-2">Refunds</p>
         <h1 className="h1 mb-4">The refund rule, in one paragraph</h1>
         <p className="text-[15px] leading-relaxed text-ink2">
-          You get a full refund of everything you paid \u2014 including the service fee \u2014 if the item
+          You get a full refund of everything you paid — including the service fee — if the item
           has not yet been bought from the supplier. Once it has been bought and the supplier is
           shipping it, there is no refund. If the item turns out to be out of stock after you paid,
           you get a full refund and the listing is marked unavailable. If the wrong item arrives, or
           it arrives damaged, send us photos within 48 hours and we will either refund the item
-          price or replace it on the next batch \u2014 your choice.
+          price or replace it on the next batch — your choice.
         </p>
       </div>
 
@@ -356,7 +356,7 @@ export function Refunds() {
           <p className="text-[15px] font-semibold">Wrong or damaged on arrival</p>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             Photos within 48 hours of delivery. We refund the item price or replace it on the next
-            batch \u2014 whichever you prefer.
+            batch — whichever you prefer.
           </p>
         </div>
       </div>
@@ -364,7 +364,7 @@ export function Refunds() {
       <div className="mt-8 rounded-xl2 border border-line bg-sand/60 p-5">
         <p className="text-[13px] font-semibold">Where refunds go</p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-          Only back to the account you paid from \u2014 or to the third party's account if someone else
+          Only back to the account you paid from — or to the third party's account if someone else
           paid for you. We never send a refund to bank details typed into a form. Every refund is
           logged with its date, amount, account and a transfer screenshot.
         </p>
@@ -383,7 +383,7 @@ export function Contact() {
         <p className="eyebrow mb-2">Contact</p>
         <h1 className="h1 mb-4">Talk to a person</h1>
         <p className="text-[15px] leading-relaxed text-ink2">
-          WhatsApp is the fastest way to reach us \u2014 it is also where you send your payment receipt.
+          WhatsApp is the fastest way to reach us — it is also where you send your payment receipt.
           Quote your reference code and we can find your order immediately.
         </p>
       </div>
@@ -397,14 +397,14 @@ export function Contact() {
         >
           <div>
             <p className="text-[15px] font-semibold">WhatsApp</p>
-            <p className="mt-1 text-[12.5px] text-muted">Mon\u2013Sat, 9am\u20136pm WAT</p>
+            <p className="mt-1 text-[12.5px] text-muted">Mon–Sat, 9am–6pm WAT</p>
           </div>
-          <span className="text-accent">\u2192</span>
+          <span className="text-accent">→</span>
         </a>
         <div className="card p-5">
           <p className="text-[15px] font-semibold">Payment account</p>
           <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
-            {settings?.opay_bank} \u00b7 {settings?.opay_account_name}
+            {settings?.opay_bank} · {settings?.opay_account_name}
             <br />
             <span className="font-mono">{settings?.opay_account_number}</span>
           </p>
@@ -415,7 +415,7 @@ export function Contact() {
         <p className="text-[13px] font-semibold text-[#7A4A08]">One thing to check, always</p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-[#7A4A08]/85">
           Zen Stores will never ask you to pay a different account. If someone messages you with
-          other bank details, it is not us \u2014 confirm with us on WhatsApp before you send anything.
+          other bank details, it is not us — confirm with us on WhatsApp before you send anything.
         </p>
       </div>
     </div>

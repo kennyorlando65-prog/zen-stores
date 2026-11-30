@@ -47,7 +47,7 @@ export default function StaffSignIn() {
         });
         if (otpErr) {
           // If OTP delivery is not configured, do not lock the owner out of
-          // their own panel \u2014 say so plainly and continue.
+          // their own panel — say so plainly and continue.
           setInfo(
             'Signed in. Two-factor email delivery is not configured yet, so the code step was skipped. Turn it on in Supabase Auth before going live.'
           );
@@ -123,7 +123,7 @@ export default function StaffSignIn() {
               />
             </Field>
             <button type="submit" disabled={busy} className="btn-dark w-full">
-              {busy ? <><Spinner /> Signing in\u2026</> : 'Sign in'}
+              {busy ? <><Spinner /> Signing in…</> : 'Sign in'}
             </button>
           </form>
         ) : (
@@ -141,7 +141,7 @@ export default function StaffSignIn() {
               />
             </Field>
             <button type="submit" disabled={busy || code.length < 6} className="btn-dark w-full">
-              {busy ? <><Spinner /> Checking\u2026</> : 'Enter the panel'}
+              {busy ? <><Spinner /> Checking…</> : 'Enter the panel'}
             </button>
           </form>
         )}

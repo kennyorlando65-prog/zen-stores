@@ -5,7 +5,7 @@ import { Field, Notice, Spinner } from '../components/ui';
 
 /**
  * Public tracking lookup. A customer types their reference code and the email
- * they used. Both must match \u2014 there is no public link that exposes names and
+ * they used. Both must match — there is no public link that exposes names and
  * addresses to anyone who guesses a code.
  */
 export default function Track() {
@@ -47,7 +47,7 @@ export default function Track() {
         <p className="eyebrow mb-2">Track</p>
         <h1 className="h2 mb-2">Where is my order?</h1>
         <p className="mb-6 text-sm leading-relaxed text-muted">
-          Enter your reference code and the email you used at checkout. Both have to match \u2014 we do
+          Enter your reference code and the email you used at checkout. Both have to match — we do
           not put names and addresses behind a guessable link.
         </p>
 
@@ -77,7 +77,7 @@ export default function Track() {
             />
           </Field>
           <button type="submit" disabled={busy} className="btn-primary w-full">
-            {busy ? <><Spinner /> Looking\u2026</> : 'Find my order'}
+            {busy ? <><Spinner /> Looking…</> : 'Find my order'}
           </button>
         </form>
 

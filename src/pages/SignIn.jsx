@@ -82,7 +82,7 @@ export default function SignIn() {
         <p className="eyebrow mb-2">Sign in</p>
         <h1 className="h2 mb-2">Your orders, in one place</h1>
         <p className="mb-6 text-sm leading-relaxed text-muted">
-          We send a 6-digit code to your email \u2014 no password to remember. Use the same email you
+          We send a 6-digit code to your email — no password to remember. Use the same email you
           gave at checkout and your orders appear automatically.
         </p>
 
@@ -112,7 +112,7 @@ export default function SignIn() {
               />
             </Field>
             <button type="submit" disabled={busy} className="btn-primary w-full">
-              {busy ? <><Spinner /> Sending\u2026</> : 'Send me a code'}
+              {busy ? <><Spinner /> Sending…</> : 'Send me a code'}
             </button>
           </form>
         ) : (
@@ -130,7 +130,7 @@ export default function SignIn() {
               />
             </Field>
             <button type="submit" disabled={busy || code.length < 6} className="btn-primary w-full">
-              {busy ? <><Spinner /> Checking\u2026</> : 'Sign in'}
+              {busy ? <><Spinner /> Checking…</> : 'Sign in'}
             </button>
             <button
               type="button"

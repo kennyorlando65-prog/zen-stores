@@ -65,7 +65,7 @@ export default function Product() {
       Object.entries(variant)
         .filter(([, v]) => v)
         .map(([k, v]) => `${k}: ${v}`)
-        .join(' \u00b7 '),
+        .join(' · '),
     [variant]
   );
 
@@ -173,8 +173,8 @@ export default function Product() {
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Badge tone="neutral">{laneLabel(product.ship_type, product.origin, product.destination)}</Badge>
-            {product.ship_type === 'air' && <Badge tone="neutral">14\u201321 days</Badge>}
-            {(product.ship_type === 'sea' || isCbm) && <Badge tone="neutral">2\u20133 months</Badge>}
+            {product.ship_type === 'air' && <Badge tone="neutral">14–21 days</Badge>}
+            {(product.ship_type === 'sea' || isCbm) && <Badge tone="neutral">2–3 months</Badge>}
             {soldOut && <Badge tone="bad">Sold out this cycle</Badge>}
           </div>
 
@@ -188,7 +188,7 @@ export default function Product() {
           </div>
 
           <p className="mt-1 text-[12.5px] text-muted">
-            {isCbm ? `${Number(product.cbm || 0)} CBM` : kg(product.weight_kg)} \u00b7{' '}
+            {isCbm ? `${Number(product.cbm || 0)} CBM` : kg(product.weight_kg)} ·{' '}
             {isCbm ? 'charged by volume' : 'charged on actual weight, no rounding up'}
           </p>
 
@@ -232,7 +232,7 @@ export default function Product() {
                   className="grid h-10 w-10 place-items-center rounded-l-full text-lg text-ink2 hover:bg-sand"
                   aria-label="Decrease quantity"
                 >
-                  \u2212
+                  −
                 </button>
                 <span className="tnum w-10 text-center text-sm font-semibold">{qty}</span>
                 <button
@@ -261,7 +261,7 @@ export default function Product() {
               >
                 {COURIER_AREAS.map((a) => (
                   <option key={a.value} value={a.value}>
-                    {a.label} \u2014 {naira(courierRate(settings, a.value))}
+                    {a.label} — {naira(courierRate(settings, a.value))}
                   </option>
                 ))}
               </select>
@@ -347,7 +347,7 @@ export default function Product() {
               </li>
             </ol>
             <Link to="/how-it-works" className="mt-3 inline-block text-[12.5px] font-medium text-accent-dark hover:underline">
-              Read the full process \u2192
+              Read the full process →
             </Link>
           </div>
         </div>

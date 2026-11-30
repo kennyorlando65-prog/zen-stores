@@ -160,7 +160,7 @@ function Overview({ counts, recent, settings, onGo }) {
           >
             <p className="text-[11px] uppercase tracking-wider text-muted">{c.label}</p>
             <p className="tnum mt-1.5 text-[26px] font-semibold">{c.value}</p>
-            <p className="mt-1 text-[11.5px] text-accent-dark">Open \u2192</p>
+            <p className="mt-1 text-[11.5px] text-accent-dark">Open →</p>
           </button>
         ))}
       </div>
@@ -178,7 +178,7 @@ function Overview({ counts, recent, settings, onGo }) {
               <dd className="font-medium capitalize">{settings?.payment_provider}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Air GZ \u2192 Lagos</dt>
+              <dt className="text-muted">Air GZ → Lagos</dt>
               <dd className="tnum font-medium">{naira(settings?.air_gz_lagos)}/kg</dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -201,7 +201,7 @@ function Overview({ counts, recent, settings, onGo }) {
                 <li key={a.id} className="flex items-baseline justify-between gap-3 text-[12.5px]">
                   <span className="min-w-0">
                     <span className="font-medium">{a.action}</span>
-                    {a.entity && <span className="text-muted"> \u00b7 {a.entity}</span>}
+                    {a.entity && <span className="text-muted"> · {a.entity}</span>}
                   </span>
                   <span className="shrink-0 text-[11px] text-muted">
                     {new Date(a.created_at).toLocaleString('en-NG', {

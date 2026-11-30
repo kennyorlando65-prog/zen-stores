@@ -78,7 +78,7 @@ export default function Checkout() {
       try {
         sessionStorage.setItem(`zen.order.${data.reference}`, form.email.trim().toLowerCase());
       } catch {
-        /* storage blocked \u2014 the tracking page still works with reference + email */
+        /* storage blocked — the tracking page still works with reference + email */
       }
 
       clear();
@@ -179,7 +179,7 @@ export default function Checkout() {
                   >
                     {COURIER_AREAS.map((a) => (
                       <option key={a.value} value={a.value}>
-                        {a.label} \u2014 {naira(courierRate(settings, a.value))}
+                        {a.label} — {naira(courierRate(settings, a.value))}
                       </option>
                     ))}
                   </select>
@@ -228,8 +228,8 @@ export default function Checkout() {
                   <div className="min-w-0">
                     <p className="line-clamp-1 font-medium">{l.product.title}</p>
                     <p className="text-[11.5px] text-muted">
-                      {l.qty} \u00d7 {naira(l.product.item_price)}
-                      {l.variant ? ` \u00b7 ${l.variant}` : ''}
+                      {l.qty} × {naira(l.product.item_price)}
+                      {l.variant ? ` · ${l.variant}` : ''}
                     </p>
                   </div>
                   <p className="tnum shrink-0">{naira(l.lineTotal)}</p>
@@ -251,7 +251,7 @@ export default function Checkout() {
             <button type="submit" disabled={submitting} className="btn-primary mt-4 w-full">
               {submitting ? (
                 <>
-                  <Spinner /> Placing order\u2026
+                  <Spinner /> Placing order…
                 </>
               ) : (
                 <>Pay {naira(priced.total)}</>

@@ -153,8 +153,8 @@ function ProductsTab({ products }) {
           <div className="min-w-0 flex-1">
             <p className="line-clamp-1 text-[13.5px] font-medium">{p.title}</p>
             <p className="mt-0.5 text-[11.5px] text-muted">
-              Cost {naira(p.cost_price)} \u00b7 your profit {naira(p.vendor_profit)} \u00b7{' '}
-              {p.ship_type === 'sea_cbm' ? `${p.cbm} CBM` : kg(p.weight_kg)} \u00b7{' '}
+              Cost {naira(p.cost_price)} · your profit {naira(p.vendor_profit)} ·{' '}
+              {p.ship_type === 'sea_cbm' ? `${p.cbm} CBM` : kg(p.weight_kg)} ·{' '}
               {laneLabel(p.ship_type, p.origin, p.destination)}
             </p>
             {p.ai_note && (
@@ -197,17 +197,17 @@ function OrdersTab({ orders }) {
         <tbody>
           {orders.map((o) => (
             <tr key={o.id}>
-              <td className="font-mono text-[12px]">{o.orders?.reference || '\u2014'}</td>
+              <td className="font-mono text-[12px]">{o.orders?.reference || '—'}</td>
               <td className="max-w-[220px]">
                 <p className="line-clamp-1">{o.title}</p>
                 {o.variant && <p className="text-[11.5px] text-muted">{o.variant}</p>}
               </td>
-              <td className="text-muted">{o.orders?.full_name || '\u2014'}</td>
+              <td className="text-muted">{o.orders?.full_name || '—'}</td>
               <td className="tnum">{o.qty}</td>
               <td className="tnum">{naira(o.line_total)}</td>
               <td>
                 <Badge tone={statusTone(o.orders?.status)}>
-                  {ORDER_STATUS_LABEL[o.orders?.status] || '\u2014'}
+                  {ORDER_STATUS_LABEL[o.orders?.status] || '—'}
                 </Badge>
               </td>
             </tr>
@@ -228,7 +228,7 @@ function ReferralTab({ profile, referrals, settings }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="card p-5">
         <p className="text-[13px] font-semibold">Your referral code</p>
-        <p className="mt-2 font-mono text-[22px] font-bold tracking-wider">{code || '\u2014'}</p>
+        <p className="mt-2 font-mono text-[22px] font-bold tracking-wider">{code || '—'}</p>
         <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
           You earn {naira(settings?.referral_commission_cap ?? 1000)} or the markup on the order,
           whichever is lower. The code stays attached to a customer for{' '}
@@ -337,7 +337,7 @@ function UploadTab({ categories, vendorId, onDone }) {
       const { data, error: err } = await supabase.from('products').insert(payload).select().single();
       if (err) throw err;
 
-      // Ask the server to run the duplicate check. It is advisory only \u2014 the
+      // Ask the server to run the duplicate check. It is advisory only — the
       // admin still decides. A failure here must not block the upload.
       try {
         await supabase.functions.invoke('duplicate-check', {
@@ -387,10 +387,10 @@ function UploadTab({ categories, vendorId, onDone }) {
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Cost price (\u20a6)" htmlFor="v-cost">
+        <Field label="Cost price (₦)" htmlFor="v-cost">
           <input id="v-cost" required type="number" min="0" value={form.cost_price} onChange={set('cost_price')} className="field" />
         </Field>
-        <Field label="Your desired profit (\u20a6)" htmlFor="v-profit">
+        <Field label="Your desired profit (₦)" htmlFor="v-profit">
           <input id="v-profit" type="number" min="0" value={form.vendor_profit} onChange={set('vendor_profit')} className="field" />
         </Field>
       </div>
@@ -449,7 +449,7 @@ function UploadTab({ categories, vendorId, onDone }) {
       </div>
 
       <button type="submit" disabled={busy} className="btn-dark w-full">
-        {busy ? <><Spinner /> Uploading\u2026</> : 'Submit for approval'}
+        {busy ? <><Spinner /> Uploading…</> : 'Submit for approval'}
       </button>
     </form>
   );

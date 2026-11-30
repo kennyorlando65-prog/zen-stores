@@ -84,7 +84,7 @@ export default function Order() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* clipboard blocked \u2014 the code is on screen anyway */
+      /* clipboard blocked — the code is on screen anyway */
     }
   };
 
@@ -118,7 +118,7 @@ export default function Order() {
 
   const wa = settings?.whatsapp_number || '';
   const waText = encodeURIComponent(
-    `Hi Zen Stores \u2014 my order is ${order.reference}. I am sending my payment receipt.`
+    `Hi Zen Stores — my order is ${order.reference}. I am sending my payment receipt.`
   );
 
   return (
@@ -201,7 +201,7 @@ export default function Order() {
                 <div className="mt-4">
                   <Notice tone="warn">
                     Zen Stores will never ask you to pay a different account. If anyone sends you
-                    other details, it is not us \u2014 check with us on WhatsApp first.
+                    other details, it is not us — check with us on WhatsApp first.
                   </Notice>
                 </div>
 
@@ -240,7 +240,7 @@ export default function Order() {
                         t.done ? 'bg-ink text-white' : 'border border-line bg-white text-muted'
                       }`}
                     >
-                      {t.done ? '\u2713' : i + 1}
+                      {t.done ? '✓' : i + 1}
                     </span>
                     {i < timeline.length - 1 && (
                       <span
@@ -272,14 +272,14 @@ export default function Order() {
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium">{it.title}</p>
                     <p className="text-[11.5px] text-muted">
-                      {it.qty} \u00d7 {naira(it.unit_price)}
-                      {it.variant ? ` \u00b7 ${it.variant}` : ''}
+                      {it.qty} × {naira(it.unit_price)}
+                      {it.variant ? ` · ${it.variant}` : ''}
                     </p>
                     <p className="text-[11.5px] text-muted">
                       {it.ship_type === 'sea_cbm'
                         ? `${Number(it.cbm || 0)} CBM`
                         : kg(it.weight_kg)}{' '}
-                      \u00b7 {laneLabel(it.ship_type, it.origin, it.destination)}
+                      · {laneLabel(it.ship_type, it.origin, it.destination)}
                     </p>
                   </div>
                   <p className="tnum shrink-0 text-[13px]">{naira(it.line_total)}</p>
@@ -309,7 +309,7 @@ export default function Order() {
                         ? `${b.total_cbm} CBM`
                         : kg(b.total_weight)}
                       {b.cutoff_date &&
-                        ` \u00b7 cycle closes ${new Date(b.cutoff_date + 'T23:59:59').toLocaleDateString(
+                        ` · cycle closes ${new Date(b.cutoff_date + 'T23:59:59').toLocaleDateString(
                           'en-NG',
                           { day: 'numeric', month: 'short' }
                         )}`}

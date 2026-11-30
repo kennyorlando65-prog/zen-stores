@@ -69,7 +69,7 @@ export default function Cart() {
                         {p.ship_type === 'sea_cbm'
                           ? `${Number(p.cbm || 0)} CBM`
                           : kg(p.weight_kg)}{' '}
-                        \u00b7 {laneLabel(p.ship_type, p.origin, p.destination)}
+                        · {laneLabel(p.ship_type, p.origin, p.destination)}
                       </p>
                     </div>
                     <button
@@ -90,7 +90,7 @@ export default function Cart() {
                         className="grid h-8 w-8 place-items-center rounded-l-full text-ink2 hover:bg-sand"
                         aria-label="Decrease"
                       >
-                        \u2212
+                        −
                       </button>
                       <span className="tnum w-8 text-center text-[13px] font-semibold">{l.qty}</span>
                       <button
@@ -133,7 +133,7 @@ export default function Cart() {
               >
                 {COURIER_AREAS.map((a) => (
                   <option key={a.value} value={a.value}>
-                    {a.label} \u2014 {naira(courierRate(settings, a.value))}
+                    {a.label} — {naira(courierRate(settings, a.value))}
                   </option>
                 ))}
               </select>
@@ -171,7 +171,7 @@ export default function Cart() {
                     {b.shipType === 'sea_cbm'
                       ? `${b.cbm} CBM`
                       : `${kg(b.billedWeight ?? b.weight)}${b.minimumApplied ? ` (sea minimum ${kg(b.billedWeight)})` : ''}`}
-                    {' \u00b7 '}
+                    {' · '}
                     {b.items.length} item{b.items.length === 1 ? '' : 's'}
                   </p>
                 </div>

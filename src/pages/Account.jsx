@@ -59,8 +59,8 @@ export default function Account() {
       {profile?.referral_code && (
         <div className="mb-5">
           <Notice tone="neutral" title="Your referral code">
-            Share <span className="font-mono font-semibold">{profile.referral_code}</span> \u2014 you
-            earn \u20a61,000 or the markup on the order, whichever is lower.
+            Share <span className="font-mono font-semibold">{profile.referral_code}</span> — you
+            earn ₦1,000 or the markup on the order, whichever is lower.
           </Notice>
         </div>
       )}

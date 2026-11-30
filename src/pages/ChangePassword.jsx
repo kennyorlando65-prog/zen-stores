@@ -43,7 +43,7 @@ export default function ChangePassword() {
         <p className="eyebrow mb-2">First sign-in</p>
         <h1 className="h2 mb-2">Set your own password</h1>
         <p className="mb-6 text-sm leading-relaxed text-muted">
-          This account was created with a temporary password. Choose a new one now \u2014 the old one
+          This account was created with a temporary password. Choose a new one now — the old one
           stops working immediately.
         </p>
 
@@ -73,7 +73,7 @@ export default function ChangePassword() {
             />
           </Field>
           <button type="submit" disabled={busy} className="btn-dark w-full">
-            {busy ? <><Spinner /> Saving\u2026</> : 'Save and continue'}
+            {busy ? <><Spinner /> Saving…</> : 'Save and continue'}
           </button>
         </form>
       </div>
