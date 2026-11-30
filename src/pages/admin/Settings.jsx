@@ -93,46 +93,46 @@ export default function Settings({ onSaved }) {
 
       {/* air */}
       <section className="card p-5">
-        <p className="mb-1 text-[13px] font-semibold">Air freight \u2014 per kilogram</p>
+        <p className="mb-1 text-[13px] font-semibold">Air freight — per kilogram</p>
         <p className="mb-4 text-[12px] text-muted">Charged on actual weight. No rounding up.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {num('Guangzhou \u2192 Lagos', 'air_gz_lagos')}
-          {num('Hong Kong \u2192 Lagos', 'air_hk_lagos')}
-          {num('Guangzhou \u2192 Kano', 'air_gz_kano')}
-          {num('Hong Kong \u2192 Kano', 'air_hk_kano')}
+          {num('Guangzhou → Lagos', 'air_gz_lagos')}
+          {num('Hong Kong → Lagos', 'air_hk_lagos')}
+          {num('Guangzhou → Kano', 'air_gz_kano')}
+          {num('Hong Kong → Kano', 'air_hk_kano')}
         </div>
       </section>
 
       {/* sea */}
       <section className="card p-5">
-        <p className="mb-1 text-[13px] font-semibold">Sea freight \u2014 per kilogram</p>
+        <p className="mb-1 text-[13px] font-semibold">Sea freight — per kilogram</p>
         <p className="mb-4 text-[12px] text-muted">Only offered on products marked sea-eligible.</p>
         <div className="grid gap-3 sm:grid-cols-3">
-          {num('Sea \u2192 Lagos', 'sea_lagos')}
-          {num('Sea \u2192 Kano', 'sea_kano')}
+          {num('Sea → Lagos', 'sea_lagos')}
+          {num('Sea → Kano', 'sea_kano')}
           {num('Minimum kg per shipment', 'sea_min_kg')}
         </div>
       </section>
 
       {/* cbm */}
       <section className="card p-5">
-        <p className="mb-1 text-[13px] font-semibold">Sea by volume \u2014 per CBM</p>
+        <p className="mb-1 text-[13px] font-semibold">Sea by volume — per CBM</p>
         <p className="mb-4 text-[12px] text-muted">
           Lagos total is {naira(ratePerCbm(form, 'lagos'))} per CBM, Kano total is{' '}
           {naira(ratePerCbm(form, 'kano'))} per CBM.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {num('Lagos \u2014 freight per CBM', 'cbm_lagos_rate')}
-          {num('Lagos \u2014 clearance per CBM', 'cbm_lagos_clearance')}
-          {num('Lagos \u2014 additional per CBM', 'cbm_lagos_extra')}
-          {num('Kano \u2014 freight per CBM', 'cbm_kano_rate')}
-          {num('Kano \u2014 clearance per CBM', 'cbm_kano_clearance')}
+          {num('Lagos — freight per CBM', 'cbm_lagos_rate')}
+          {num('Lagos — clearance per CBM', 'cbm_lagos_clearance')}
+          {num('Lagos — additional per CBM', 'cbm_lagos_extra')}
+          {num('Kano — freight per CBM', 'cbm_kano_rate')}
+          {num('Kano — clearance per CBM', 'cbm_kano_clearance')}
         </div>
       </section>
 
       {/* courier */}
       <section className="card p-5">
-        <p className="mb-1 text-[13px] font-semibold">Local courier \u2014 per order</p>
+        <p className="mb-1 text-[13px] font-semibold">Local courier — per order</p>
         <p className="mb-4 text-[12px] text-muted">Charged once per order, never per batch.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           {num('Lagos Mainland', 'courier_lagos_mainland')}
@@ -150,7 +150,7 @@ export default function Settings({ onSaved }) {
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           {num('Default service fee %', 'default_service_fee_pct')}
-          {num('Referral commission cap (\u20a6)', 'referral_commission_cap')}
+          {num('Referral commission cap (₦)', 'referral_commission_cap')}
           {num('Referral window (days)', 'referral_window_days')}
         </div>
       </section>
@@ -192,7 +192,7 @@ export default function Settings({ onSaved }) {
 
       <div className="sticky bottom-4 flex justify-end">
         <button type="submit" disabled={busy} className="btn-primary shadow-lift">
-          {busy ? <><Spinner /> Saving\u2026</> : 'Save all settings'}
+          {busy ? <><Spinner /> Saving…</> : 'Save all settings'}
         </button>
       </div>
     </form>

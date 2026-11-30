@@ -144,7 +144,7 @@ export default function Vendors() {
           <input id="v-pass" name="password" type="text" required minLength={10} className="field font-mono" />
         </Field>
         <button type="submit" disabled={busy} className="btn-dark btn-sm w-full">
-          {busy ? <><Spinner /> Creating\u2026</> : 'Create vendor account'}
+          {busy ? <><Spinner /> Creating…</> : 'Create vendor account'}
         </button>
       </form>
     </div>
