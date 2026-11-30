@@ -67,7 +67,7 @@ export default function Payments({ onChanged }) {
 
       await supabase.from('email_log').insert({
         to_email: order.email,
-        subject: `Payment received \u2014 ${order.reference}`,
+        subject: `Payment received — ${order.reference}`,
         kind: 'paid',
         order_id: order.id,
         status: 'queued',
@@ -154,7 +154,7 @@ export default function Payments({ onChanged }) {
           <div className="mb-4">
             <Notice tone="neutral">
               Open OPay, find the transfer, and check the reference and the amount. Reference plus
-              amount is the deciding check \u2014 the sender name is secondary.
+              amount is the deciding check — the sender name is secondary.
             </Notice>
           </div>
 
@@ -185,7 +185,7 @@ export default function Payments({ onChanged }) {
                     <div>
                       <p className="tnum text-[13.5px] font-semibold">{naira(p.amount)}</p>
                       <p className="mt-0.5 text-[11.5px] text-muted">
-                        {p.sender_name || 'Unknown sender'} \u00b7{' '}
+                        {p.sender_name || 'Unknown sender'} ·{' '}
                         {new Date(p.created_at).toLocaleDateString('en-NG', {
                           day: 'numeric',
                           month: 'short',
@@ -202,7 +202,7 @@ export default function Payments({ onChanged }) {
 
           <form onSubmit={addUnmatched} className="card h-fit space-y-3 p-4">
             <p className="text-[13px] font-semibold">Record an unmatched payment</p>
-            <Field label="Amount (\u20a6)" htmlFor="u-amount">
+            <Field label="Amount (₦)" htmlFor="u-amount">
               <input id="u-amount" name="amount" type="number" min="0" required className="field" />
             </Field>
             <Field label="Sender name" htmlFor="u-sender">
@@ -232,7 +232,7 @@ function ReviewRow({ order, busy, onApprove, onPart }) {
         <div>
           <p className="font-mono text-[13px] font-semibold">{order.reference}</p>
           <p className="mt-0.5 text-[12px] text-muted">
-            {order.full_name} \u00b7 {order.email}
+            {order.full_name} · {order.email}
           </p>
           <p className="text-[11.5px] text-muted">
             Placed{' '}

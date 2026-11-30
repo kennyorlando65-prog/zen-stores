@@ -104,10 +104,10 @@ export default function Orders({ onChanged }) {
       // Queue the customer email for the status change.
       const subject =
         status === 'paid'
-          ? `Payment received \u2014 ${order.reference}`
+          ? `Payment received — ${order.reference}`
           : status === 'purchased'
-          ? `We have purchased your item \u2014 ${order.reference}`
-          : `Order update \u2014 ${order.reference}`;
+          ? `We have purchased your item — ${order.reference}`
+          : `Order update — ${order.reference}`;
       await supabase.from('email_log').insert({
         to_email: order.email,
         subject,
@@ -194,7 +194,7 @@ export default function Orders({ onChanged }) {
                   <div className="min-w-0 flex-1">
                     <p className="font-mono text-[12.5px] font-semibold">{o.reference}</p>
                     <p className="mt-0.5 text-[11.5px] text-muted">
-                      {o.full_name} \u00b7 {o.email}
+                      {o.full_name} · {o.email}
                     </p>
                     <p className="text-[11px] text-muted">
                       {new Date(o.created_at).toLocaleString('en-NG', {
@@ -222,8 +222,8 @@ export default function Orders({ onChanged }) {
                               <div className="min-w-0">
                                 <p className="line-clamp-1 font-medium">{it.title}</p>
                                 <p className="text-[11px] text-muted">
-                                  {it.qty} \u00d7 {naira(it.unit_price)} \u00b7{' '}
-                                  {it.ship_type === 'sea_cbm' ? `${it.cbm} CBM` : kg(it.weight_kg)} \u00b7{' '}
+                                  {it.qty} × {naira(it.unit_price)} ·{' '}
+                                  {it.ship_type === 'sea_cbm' ? `${it.cbm} CBM` : kg(it.weight_kg)} ·{' '}
                                   {laneLabel(it.ship_type, it.origin, it.destination)}
                                 </p>
                               </div>
@@ -248,7 +248,7 @@ export default function Orders({ onChanged }) {
                         <p className="text-[12.5px] leading-relaxed">
                           {o.full_name}<br />
                           {o.address}<br />
-                          {o.city} \u00b7 {o.courier_area.replace(/_/g, ' ')}<br />
+                          {o.city} · {o.courier_area.replace(/_/g, ' ')}<br />
                           {o.phone}
                         </p>
 
