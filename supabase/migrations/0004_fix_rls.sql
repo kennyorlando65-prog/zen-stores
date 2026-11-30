@@ -1,11 +1,11 @@
 -- ============================================================
--- 0004 \u2014 fix RLS recursion + block vendor self-approval
+-- 0004 — fix RLS recursion + block vendor self-approval
 --
 -- Two real bugs found by testing with live sessions:
 --
 -- 1. orders_read referenced order_items, and order_items_read referenced
 --    orders. Postgres evaluates that as infinite recursion (42P17), so
---    NOBODY could read orders \u2014 not the customer, not the vendor, not the
+--    NOBODY could read orders — not the customer, not the vendor, not the
 --    admin. Replaced with SECURITY DEFINER helpers that break the cycle.
 --
 -- 2. products_vendor_update let a vendor update their own row including

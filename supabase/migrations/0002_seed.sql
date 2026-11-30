@@ -1,5 +1,5 @@
 -- ============================================================
--- Zen Stores \u2014 seed data
+-- Zen Stores — seed data
 -- Rates, categories, shipment cycles, demo catalogue, admin user
 -- ============================================================
 
@@ -47,14 +47,14 @@ on conflict (slug) do nothing;
 
 -- ---------- shipment cycles (8 lanes, never mixed) ----------
 insert into public.shipment_cycles (code, label, ship_type, origin, destination, cutoff_date, eta_days_min, eta_days_max) values
-  ('Air-GZ-Lagos', 'Air \u00b7 Guangzhou \u2192 Lagos', 'air', 'gz', 'lagos', current_date + 12, 14, 21),
-  ('Air-HK-Lagos', 'Air \u00b7 Hong Kong \u2192 Lagos', 'air', 'hk', 'lagos', current_date + 12, 14, 21),
-  ('Air-GZ-Kano',  'Air \u00b7 Guangzhou \u2192 Kano',  'air', 'gz', 'kano',  current_date + 12, 14, 21),
-  ('Air-HK-Kano',  'Air \u00b7 Hong Kong \u2192 Kano',  'air', 'hk', 'kano',  current_date + 12, 14, 21),
-  ('Sea-Lagos',    'Sea \u00b7 Lagos',             'sea', 'gz', 'lagos', current_date + 21, 60, 90),
-  ('Sea-Kano',     'Sea \u00b7 Kano',              'sea', 'gz', 'kano',  current_date + 21, 60, 90),
-  ('Sea-CBM-Lagos','Sea by CBM \u00b7 Lagos',      'sea_cbm', 'gz', 'lagos', current_date + 21, 60, 90),
-  ('Sea-CBM-Kano', 'Sea by CBM \u00b7 Kano',       'sea_cbm', 'gz', 'kano',  current_date + 21, 60, 90)
+  ('Air-GZ-Lagos', 'Air · Guangzhou → Lagos', 'air', 'gz', 'lagos', current_date + 12, 14, 21),
+  ('Air-HK-Lagos', 'Air · Hong Kong → Lagos', 'air', 'hk', 'lagos', current_date + 12, 14, 21),
+  ('Air-GZ-Kano',  'Air · Guangzhou → Kano',  'air', 'gz', 'kano',  current_date + 12, 14, 21),
+  ('Air-HK-Kano',  'Air · Hong Kong → Kano',  'air', 'hk', 'kano',  current_date + 12, 14, 21),
+  ('Sea-Lagos',    'Sea · Lagos',             'sea', 'gz', 'lagos', current_date + 21, 60, 90),
+  ('Sea-Kano',     'Sea · Kano',              'sea', 'gz', 'kano',  current_date + 21, 60, 90),
+  ('Sea-CBM-Lagos','Sea by CBM · Lagos',      'sea_cbm', 'gz', 'lagos', current_date + 21, 60, 90),
+  ('Sea-CBM-Kano', 'Sea by CBM · Kano',       'sea_cbm', 'gz', 'kano',  current_date + 21, 60, 90)
 on conflict (code) do nothing;
 
 -- ---------- demo catalogue ----------
@@ -68,7 +68,7 @@ begin
   -- a demo vendor so the vendor dashboard has data
   select id into v_vendor from public.profiles where role = 'vendor' limit 1;
 
-  -- 1. Phone holder \u2014 the worked example product
+  -- 1. Phone holder — the worked example product
   select id into v_cat from public.categories where slug = 'phone-accessories';
   insert into public.products (vendor_id, title, description, category_id, images, pinduoduo_url,
     cost_price, vendor_profit, service_fee_pct, item_price, weight_kg, ship_type, origin, destination,
@@ -77,7 +77,7 @@ begin
     'Adjustable Phone Holder Stand',
     'Folds flat, holds any phone at the angle you want. Sits on a desk, a bedside table or a kitchen counter. Aluminium arm with a silicone pad so the phone does not slide.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v7/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/phone-holder.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo1',
     12500, 0, 20, 12500, 0.3, 'air', 'gz', 'lagos', false, 'live', 40,
     '[{"name":"Colour","options":["Black","Silver","White"]}]'::jsonb, true);
@@ -91,21 +91,21 @@ begin
     'Wireless Over-Ear Headphones',
     'Over-ear, cushioned, with active noise cancelling and about 40 hours of playback. Folds into its own case. Bluetooth 5.3, USB-C charging.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v6/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/headphones.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo2',
     28000, 2000, 20, 30000, 0.55, 'air', 'gz', 'lagos', false, 'live', 25,
     '[{"name":"Colour","options":["White","Black"]}]'::jsonb, true);
 
-  -- 3. Robot vacuum \u2014 sea eligible
+  -- 3. Robot vacuum — sea eligible
   select id into v_cat from public.categories where slug = 'appliances';
   insert into public.products (vendor_id, title, description, category_id, images, pinduoduo_url,
     cost_price, vendor_profit, service_fee_pct, item_price, weight_kg, ship_type, origin, destination,
     sea_eligible, status, quantity, variants, is_demo)
   values (v_vendor,
     'Robot Vacuum Cleaner',
-    'Sweeps and mops in one pass, maps the room, and returns to its dock on its own. App control, scheduled cleaning, and a 3-hour battery. Ships by air or by sea \u2014 sea is cheaper per kilogram but takes 2\u20133 months.',
+    'Sweeps and mops in one pass, maps the room, and returns to its dock on its own. App control, scheduled cleaning, and a 3-hour battery. Ships by air or by sea — sea is cheaper per kilogram but takes 2–3 months.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v9/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/robot-vacuum.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo3',
     96000, 6000, 20, 102000, 3.2, 'air', 'hk', 'lagos', true, 'live', 8,
     '[]'::jsonb, true);
@@ -119,7 +119,7 @@ begin
     'Indoor Security Camera',
     '1080p indoor camera with two-way audio, night vision and motion alerts to your phone. Records to a microSD card. Works on 2.4GHz Wi-Fi.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v4/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/cctv.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo4',
     34500, 2500, 20, 37000, 0.45, 'air', 'gz', 'lagos', false, 'live', 30,
     '[]'::jsonb, true);
@@ -131,9 +131,9 @@ begin
     sea_eligible, status, quantity, variants, is_demo)
   values (v_vendor,
     'Oversized Fleece Hoodie',
-    'Heavyweight brushed fleece, dropped shoulders, kangaroo pocket. Runs oversized \u2014 take your normal size for a relaxed fit. Unisex.',
+    'Heavyweight brushed fleece, dropped shoulders, kangaroo pocket. Runs oversized — take your normal size for a relaxed fit. Unisex.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v12/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/hoodie.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo5',
     18900, 1500, 20, 20400, 0.7, 'air', 'gz', 'lagos', true, 'live', 50,
     '[{"name":"Size","options":["S","M","L","XL","XXL"]},{"name":"Colour","options":["Beige","Black","Grey"]}]'::jsonb, true);
@@ -144,10 +144,10 @@ begin
     cost_price, vendor_profit, service_fee_pct, item_price, weight_kg, ship_type, origin, destination,
     sea_eligible, status, quantity, variants, is_demo)
   values (v_vendor,
-    'Skincare Set \u2014 3 Piece',
+    'Skincare Set — 3 Piece',
     'Cleanser, toner and moisturiser in one box. Fragrance-free, suitable for normal to dry skin. 100ml each.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v5/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/skincare.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo6',
     15400, 1200, 20, 16600, 0.5, 'air', 'gz', 'lagos', false, 'live', 35,
     '[]'::jsonb, true);
@@ -161,7 +161,7 @@ begin
     'Portable Bluetooth Speaker',
     'Pocket-sized, 12 hours of playback, IPX6 splash resistant. Pairs with a second unit for stereo. USB-C.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v3/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/speaker.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo7',
     21000, 1800, 20, 22800, 0.4, 'air', 'gz', 'lagos', false, 'live', 28,
     '[{"name":"Colour","options":["Charcoal","Navy","Sand"]}]'::jsonb, true);
@@ -175,13 +175,13 @@ begin
     'Insulated Water Bottle 750ml',
     'Double-walled stainless steel. Keeps cold drinks cold for 24 hours and hot drinks hot for 12. Leak-proof lid, fits a car cup holder.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/water-bottle.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo8',
     8900, 800, 20, 9700, 0.45, 'air', 'gz', 'lagos', true, 'live', 60,
     '[{"name":"Colour","options":["Sage","Black","Cream"]}]'::jsonb, true);
 
   -- 9. Power bank
-  select id into v_cat from public.categories where slug = 'phone-accessories';
+  select id from public.categories where slug = 'phone-accessories' into v_cat;
   insert into public.products (vendor_id, title, description, category_id, images, pinduoduo_url,
     cost_price, vendor_profit, service_fee_pct, item_price, weight_kg, ship_type, origin, destination,
     sea_eligible, status, quantity, variants, is_demo)
@@ -189,7 +189,7 @@ begin
     '10,000mAh Power Bank',
     'Charges a phone about twice. 20W USB-C in and out, plus USB-A. Airline safe. Digital charge readout.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v11/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/power-bank.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo9',
     19500, 1500, 20, 21000, 0.35, 'air', 'gz', 'lagos', false, 'live', 45,
     '[]'::jsonb, true);
@@ -203,7 +203,7 @@ begin
     'True Wireless Earbuds',
     'In-ear, with a charging case good for about 24 hours total. Touch controls, low-latency mode for video, USB-C.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v10/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/earbuds.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo10',
     16800, 1200, 20, 18000, 0.2, 'air', 'gz', 'lagos', false, 'live', 55,
     '[{"name":"Colour","options":["White","Black"]}]'::jsonb, true);
@@ -217,7 +217,7 @@ begin
     'Smart Watch',
     'Square AMOLED display, heart rate and sleep tracking, 100+ workout modes, 7-day battery. Silicone strap, 20mm quick release.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v2/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/smart-watch.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo11',
     42000, 3000, 20, 45000, 0.25, 'air', 'hk', 'lagos', false, 'live', 20,
     '[{"name":"Strap","options":["Black","Beige","Navy"]}]'::jsonb, true);
@@ -231,35 +231,35 @@ begin
     'Canvas Backpack',
     'Waxed canvas with leather trim. Padded 15-inch laptop sleeve, two side pockets, water-resistant lining. About 22 litres.',
     v_cat,
-    '["https://static.teamily.ai/sites/9edac65b-53dc-48b1-816f-92094a42b49e/images/zen_product_shots_v8/zen_product_shots.png"]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/backpack.jpg"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo12',
     24500, 2000, 20, 26500, 0.8, 'air', 'gz', 'lagos', true, 'live', 22,
     '[{"name":"Colour","options":["Olive","Black"]}]'::jsonb, true);
 
-  -- 13. Sea-only demo (bulk) \u2014 shows the sea lane and the 20kg minimum
+  -- 13. Sea-only demo (bulk) — shows the sea lane and the 20kg minimum
   select id into v_cat from public.categories where slug = 'home-kitchen';
   insert into public.products (vendor_id, title, description, category_id, images, pinduoduo_url,
     cost_price, vendor_profit, service_fee_pct, item_price, weight_kg, ship_type, origin, destination,
     sea_eligible, status, quantity, variants, is_demo)
   values (v_vendor,
-    'Bulk Storage Bins \u2014 Set of 6',
+    'Bulk Storage Bins — Set of 6',
     'Six stackable 40-litre bins with clip lids. Heavy and bulky, so this one only ships by sea. Sea has a 20kg minimum per shipment, which is why the freight line is larger than the item line.',
     v_cat,
-    '[]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/storage-bins.png"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo13',
     38000, 3000, 20, 41000, 6.5, 'sea', 'gz', 'lagos', true, 'live', 12,
     '[]'::jsonb, true);
 
-  -- 14. CBM demo \u2014 sea only, priced by volume
+  -- 14. CBM demo — sea only, priced by volume
   select id into v_cat from public.categories where slug = 'appliances';
   insert into public.products (vendor_id, title, description, category_id, images, pinduoduo_url,
     cost_price, vendor_profit, service_fee_pct, item_price, weight_kg, cbm, ship_type, origin, destination,
     sea_eligible, status, quantity, variants, is_demo)
   values (v_vendor,
     'Folding Study Desk',
-    'Folds flat for shipping, opens to a 100cm desk with a steel frame. Charged by volume, not weight \u2014 the full shipping cost is shown on this page before you check out.',
+    'Folds flat for shipping, opens to a 100cm desk with a steel frame. Charged by volume, not weight — the full shipping cost is shown on this page before you check out.',
     v_cat,
-    '[]'::jsonb,
+    '["https://cnyuczustvkwgnlidwyw.supabase.co/storage/v1/object/public/product-images/products/desk.png"]'::jsonb,
     'https://mobile.yangkeduo.com/goods.html?goods_id=demo14',
     52000, 4000, 20, 56000, 12, 0.5, 'sea_cbm', 'gz', 'lagos', true, 'live', 10,
     '[{"name":"Top","options":["Oak","White"]}]'::jsonb, true);

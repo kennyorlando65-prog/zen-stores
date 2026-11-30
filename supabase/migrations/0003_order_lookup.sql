@@ -1,5 +1,5 @@
 -- ============================================================
--- 0003 \u2014 guest-safe order lookup + label fix
+-- 0003 — guest-safe order lookup + label fix
 --
 -- A customer who has just checked out is not signed in yet, so the order
 -- page cannot read the tables directly. This function is the single
@@ -69,7 +69,7 @@ end $$;
 
 grant execute on function public.get_my_order(text) to authenticated;
 
--- Nicer batch labels: "Sea by CBM \u00b7 Guangzhou \u2192 Lagos"
+-- Nicer batch labels: "Sea by CBM · Guangzhou → Lagos"
 create or replace function public.batch_label(p_type ship_type, p_origin text, p_destination text)
 returns text language sql immutable as $$
   select case p_type
@@ -77,13 +77,13 @@ returns text language sql immutable as $$
     when 'sea' then 'Sea'
     else 'Sea by CBM'
   end
-  || ' \u00b7 '
+  || ' · '
   || case coalesce(p_origin,'')
        when 'gz' then 'Guangzhou'
        when 'hk' then 'Hong Kong'
        else ''
      end
-  || case when coalesce(p_origin,'') <> '' then ' \u2192 ' else '' end
+  || case when coalesce(p_origin,'') <> '' then ' → ' else '' end
   || case p_destination when 'kano' then 'Kano' else 'Lagos' end;
 $$;
 

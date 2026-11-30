@@ -1,5 +1,5 @@
 -- ============================================================
--- Zen Stores \u2014 core schema
+-- Zen Stores — core schema
 -- Pre-order storefront: Pinduoduo -> Nigeria
 -- ============================================================
 
@@ -48,7 +48,7 @@ create table if not exists public.profiles (
 create table if not exists public.store_settings (
   id int primary key default 1 check (id = 1),
   store_open boolean not null default false,
-  store_closed_message text not null default 'Zen Stores is not open yet. We are finishing our first shipment cycle \u2014 check back shortly.',
+  store_closed_message text not null default 'Zen Stores is not open yet. We are finishing our first shipment cycle — check back shortly.',
   -- air rates per kg
   air_gz_lagos numeric not null default 17150,
   air_hk_lagos numeric not null default 18350,
@@ -550,8 +550,8 @@ begin
       total_weight, total_cbm, shipping_cost, cutoff_date)
     values (v_order_id,
       nullif(v_bval->>'cycle_id','')::uuid,
-      initcap(replace(v_bval->>'ship_type','_',' ')) || ' \u00b7 ' ||
-        upper(coalesce(v_bval->>'origin','')) || ' \u2192 ' || initcap(v_bval->>'destination'),
+      initcap(replace(v_bval->>'ship_type','_',' ')) || ' · ' ||
+        upper(coalesce(v_bval->>'origin','')) || ' → ' || initcap(v_bval->>'destination'),
       (v_bval->>'ship_type')::ship_type,
       nullif(v_bval->>'origin',''),
       v_bval->>'destination',
@@ -564,7 +564,7 @@ begin
   -- queue receipt
   insert into public.email_log (to_email, subject, kind, order_id, status, body)
   values (lower(p_email), 'Your Zen Stores order ' || v_ref, 'receipt', v_order_id, 'queued',
-    'Order ' || v_ref || ' \u2014 total \u20a6' || to_char(v_total, 'FM999,999,999'));
+    'Order ' || v_ref || ' — total ₦' || to_char(v_total, 'FM999,999,999'));
 
   return jsonb_build_object(
     'order_id', v_order_id,
