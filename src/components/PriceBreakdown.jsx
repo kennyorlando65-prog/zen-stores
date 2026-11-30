@@ -78,7 +78,7 @@ export function PriceTag({ price, weight, shipType, origin, destination }) {
     <div>
       <p className="tnum text-[15px] font-semibold">{naira(price)}</p>
       <p className="mt-0.5 text-[11.5px] text-muted">
-        {kg(weight)} \u00b7 {laneLabel(shipType, origin, destination)}
+        {kg(weight)} · {laneLabel(shipType, origin, destination)}
       </p>
     </div>
   );
@@ -87,7 +87,7 @@ export function PriceTag({ price, weight, shipType, origin, destination }) {
 export function HowItWorksLink() {
   return (
     <Link to="/how-it-works" className="text-[12.5px] font-medium text-accent-dark hover:underline">
-      How the price is built \u2192
+      How the price is built →
     </Link>
   );
 }

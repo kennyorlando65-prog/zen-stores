@@ -8,10 +8,10 @@
  */
 
 export const naira = (n) =>
-  '\u20a6' + Number(n || 0).toLocaleString('en-NG', { maximumFractionDigits: 0 });
+  '₦' + Number(n || 0).toLocaleString('en-NG', { maximumFractionDigits: 0 });
 
 export const nairaExact = (n) =>
-  '\u20a6' +
+  '₦' +
   Number(n || 0).toLocaleString('en-NG', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -97,7 +97,7 @@ export function priceCart(settings, cart, courierArea) {
   const serviceTotal = round2(lines.reduce((s, l) => s + l.service, 0));
   let shippingTotal = round2(lines.reduce((s, l) => s + l.shipping, 0));
 
-  // Group into batches by lane \u2014 never mix lanes.
+  // Group into batches by lane — never mix lanes.
   const map = new Map();
   for (const l of lines) {
     const key = l.lane;
@@ -152,13 +152,13 @@ export function priceCart(settings, cart, courierArea) {
   };
 }
 
-/** Human label for a lane, e.g. "Air \u00b7 Guangzhou \u2192 Lagos". */
+/** Human label for a lane, e.g. "Air · Guangzhou → Lagos". */
 export function laneLabel(shipType, origin, destination) {
   const type =
     shipType === 'air' ? 'Air' : shipType === 'sea' ? 'Sea' : 'Sea by CBM';
   const o = origin === 'hk' ? 'Hong Kong' : origin === 'gz' ? 'Guangzhou' : '';
   const d = destination === 'kano' ? 'Kano' : 'Lagos';
-  return o ? `${type} \u00b7 ${o} \u2192 ${d}` : `${type} \u00b7 ${d}`;
+  return o ? `${type} · ${o} → ${d}` : `${type} · ${d}`;
 }
 
 export const ORDER_STATUS_LABEL = {

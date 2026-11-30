@@ -4,7 +4,7 @@ import { naira, kg, laneLabel, ORDER_STATUS_LABEL } from './pricing';
  * Receipt PDF, generated in the browser with no dependency.
  *
  * A tiny PDF writer: one page, Helvetica, text lines positioned by hand. It is
- * deliberately simple \u2014 a receipt is a fixed layout, and pulling in a 300KB PDF
+ * deliberately simple — a receipt is a fixed layout, and pulling in a 300KB PDF
  * library for four columns of text is not worth the bundle.
  *
  * The same function is used by the tracking page and the admin panel.
@@ -101,15 +101,15 @@ export function downloadReceipt(order, items = [], batches = [], settings = null
 
   line('ITEMS', { size: 8, bold: true, gap: 15 });
   items.forEach((it) => {
-    const title = it.title.length > 46 ? it.title.slice(0, 45) + '\u2026' : it.title;
+    const title = it.title.length > 46 ? it.title.slice(0, 45) + '…' : it.title;
     L.push({ text: `${it.qty} x ${title}`, x: left, y, size: 9 });
     L.push({ text: naira(it.line_total), x: right - 90, y, size: 9 });
     y -= 13;
-    const meta = `${it.ship_type === 'sea_cbm' ? `${it.cbm} CBM` : kg(it.weight_kg)} \u00b7 ${laneLabel(
+    const meta = `${it.ship_type === 'sea_cbm' ? `${it.cbm} CBM` : kg(it.weight_kg)} · ${laneLabel(
       it.ship_type,
       it.origin,
       it.destination
-    )}${it.variant ? ` \u00b7 ${it.variant}` : ''}`;
+    )}${it.variant ? ` · ${it.variant}` : ''}`;
     L.push({ text: meta, x: left + 10, y, size: 8 });
     y -= 16;
   });
@@ -134,7 +134,7 @@ export function downloadReceipt(order, items = [], batches = [], settings = null
       y -= 13;
       const meta = `${
         b.ship_type === 'sea_cbm' ? `${b.total_cbm} CBM` : kg(b.total_weight)
-      }${b.cutoff_date ? ` \u00b7 cycle closes ${b.cutoff_date}` : ''}`;
+      }${b.cutoff_date ? ` · cycle closes ${b.cutoff_date}` : ''}`;
       L.push({ text: meta, x: left + 10, y, size: 8 });
       y -= 16;
     });
@@ -144,7 +144,7 @@ export function downloadReceipt(order, items = [], batches = [], settings = null
   rule();
   line('PAYMENT', { size: 8, bold: true, gap: 14 });
   line(
-    `${settings?.opay_bank || 'OPay'} \u00b7 ${settings?.opay_account_name || 'Zen Stores'} \u00b7 ${
+    `${settings?.opay_bank || 'OPay'} · ${settings?.opay_account_name || 'Zen Stores'} · ${
       settings?.opay_account_number || ''
     }`,
     { size: 9, gap: 13 }

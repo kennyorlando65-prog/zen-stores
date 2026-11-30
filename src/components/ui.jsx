@@ -29,7 +29,7 @@ export function Spinner({ className = '' }) {
 export function Empty({ title, body, action }) {
   return (
     <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
-      <div className="grid h-11 w-11 place-items-center rounded-full bg-sand text-lg">\u25e6</div>
+      <div className="grid h-11 w-11 place-items-center rounded-full bg-sand text-lg">◦</div>
       <p className="h3">{title}</p>
       {body && <p className="max-w-sm text-sm text-muted">{body}</p>}
       {action}

@@ -21,7 +21,7 @@ export function CartProvider({ children }) {
     try {
       localStorage.setItem(KEY, JSON.stringify(cart));
     } catch {
-      /* storage full or blocked \u2014 cart still works for this session */
+      /* storage full or blocked — cart still works for this session */
     }
   }, [cart]);
 

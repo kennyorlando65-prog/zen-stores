@@ -28,7 +28,7 @@ export default function CycleBanner({ shipType = 'air', origin = 'gz', destinati
     return (
       <p className="text-[12px] text-muted">
         Next cycle closes <span className="font-semibold text-ink">{dateStr}</span>
-        {days > 0 ? ` \u00b7 ${days} day${days === 1 ? '' : 's'} left` : ' \u00b7 closing today'}
+        {days > 0 ? ` · ${days} day${days === 1 ? '' : 's'} left` : ' · closing today'}
       </p>
     );
   }
@@ -37,10 +37,10 @@ export default function CycleBanner({ shipType = 'air', origin = 'gz', destinati
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl2 bg-accent px-4 py-3 text-white sm:px-5">
       <div className="flex items-center gap-2.5">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/20 text-[13px]">
-          \u23f1
+          ⏱
         </span>
         <p className="text-[13px] font-medium leading-snug">
-          Pre-order for the {cycle.label} cycle \u2014 closes{' '}
+          Pre-order for the {cycle.label} cycle — closes{' '}
           <span className="font-semibold">{dateStr}</span>
         </p>
       </div>
@@ -59,7 +59,7 @@ export function RateStrip({ rate, unit = 'kg', note }) {
       <span className="tnum text-[13px] font-semibold">
         {naira(rate)} / {unit}
       </span>
-      {note && <span className="text-[11.5px] text-muted">\u00b7 {note}</span>}
+      {note && <span className="text-[11.5px] text-muted">· {note}</span>}
     </div>
   );
 }

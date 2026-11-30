@@ -51,7 +51,7 @@ export default function Footer() {
               WhatsApp
             </a>
             <p className="mt-3 text-[12px] leading-relaxed text-muted">
-              Mon\u2013Sat, 9am\u20136pm WAT. Send your payment receipt here.
+              Mon–Sat, 9am–6pm WAT. Send your payment receipt here.
             </p>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function Footer() {
         <div className="divider my-8" />
 
         <div className="flex flex-col gap-3 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>\u00a9 {new Date().getFullYear()} Zen Stores. Pre-order only \u2014 nothing is held in stock.</p>
+          <p>© {new Date().getFullYear()} Zen Stores. Pre-order only — nothing is held in stock.</p>
           <p>
             Prices are in Naira. Freight is charged on actual weight, with no rounding up.
           </p>
