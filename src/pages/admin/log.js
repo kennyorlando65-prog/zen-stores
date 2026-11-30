@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 
-/** Append an entry to the admin audit log. Never throws \u2014 logging must not break an action. */
+/** Append an entry to the admin audit log. Never throws — logging must not break an action. */
 export async function logAction(action, entity, entityId, detail = null) {
   try {
     const { data } = await supabase.auth.getUser();

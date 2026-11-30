@@ -4,14 +4,14 @@ import { Spinner, Notice, Field, Badge } from '../../components/ui';
 import { logAction } from './log';
 
 const LANES = [
-  { code: 'Air-GZ-Lagos', label: 'Air \u00b7 Guangzhou \u2192 Lagos', ship_type: 'air', origin: 'gz', destination: 'lagos', eta: [14, 21] },
-  { code: 'Air-HK-Lagos', label: 'Air \u00b7 Hong Kong \u2192 Lagos', ship_type: 'air', origin: 'hk', destination: 'lagos', eta: [14, 21] },
-  { code: 'Air-GZ-Kano', label: 'Air \u00b7 Guangzhou \u2192 Kano', ship_type: 'air', origin: 'gz', destination: 'kano', eta: [14, 21] },
-  { code: 'Air-HK-Kano', label: 'Air \u00b7 Hong Kong \u2192 Kano', ship_type: 'air', origin: 'hk', destination: 'kano', eta: [14, 21] },
-  { code: 'Sea-Lagos', label: 'Sea \u00b7 Lagos', ship_type: 'sea', origin: 'gz', destination: 'lagos', eta: [60, 90] },
-  { code: 'Sea-Kano', label: 'Sea \u00b7 Kano', ship_type: 'sea', origin: 'gz', destination: 'kano', eta: [60, 90] },
-  { code: 'Sea-CBM-Lagos', label: 'Sea by CBM \u00b7 Lagos', ship_type: 'sea_cbm', origin: 'gz', destination: 'lagos', eta: [60, 90] },
-  { code: 'Sea-CBM-Kano', label: 'Sea by CBM \u00b7 Kano', ship_type: 'sea_cbm', origin: 'gz', destination: 'kano', eta: [60, 90] },
+  { code: 'Air-GZ-Lagos', label: 'Air · Guangzhou → Lagos', ship_type: 'air', origin: 'gz', destination: 'lagos', eta: [14, 21] },
+  { code: 'Air-HK-Lagos', label: 'Air · Hong Kong → Lagos', ship_type: 'air', origin: 'hk', destination: 'lagos', eta: [14, 21] },
+  { code: 'Air-GZ-Kano', label: 'Air · Guangzhou → Kano', ship_type: 'air', origin: 'gz', destination: 'kano', eta: [14, 21] },
+  { code: 'Air-HK-Kano', label: 'Air · Hong Kong → Kano', ship_type: 'air', origin: 'hk', destination: 'kano', eta: [14, 21] },
+  { code: 'Sea-Lagos', label: 'Sea · Lagos', ship_type: 'sea', origin: 'gz', destination: 'lagos', eta: [60, 90] },
+  { code: 'Sea-Kano', label: 'Sea · Kano', ship_type: 'sea', origin: 'gz', destination: 'kano', eta: [60, 90] },
+  { code: 'Sea-CBM-Lagos', label: 'Sea by CBM · Lagos', ship_type: 'sea_cbm', origin: 'gz', destination: 'lagos', eta: [60, 90] },
+  { code: 'Sea-CBM-Kano', label: 'Sea by CBM · Kano', ship_type: 'sea_cbm', origin: 'gz', destination: 'kano', eta: [60, 90] },
 ];
 
 export default function Cycles() {
@@ -94,7 +94,7 @@ export default function Cycles() {
         <div>
           <p className="text-[13px] font-semibold">Shipment cycles</p>
           <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted">
-            A cycle is defined by type, route and destination. Lanes are never mixed \u2014 an order
+            A cycle is defined by type, route and destination. Lanes are never mixed — an order
             with items from two airports ships in two batches. The cut-off date is what customers
             see on the product page.
           </p>

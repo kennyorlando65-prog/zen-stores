@@ -6,7 +6,7 @@ import { logAction } from './log';
 
 /**
  * Data tools: wipe the demo catalogue, and pause live products.
- * A product that has a paid order is never deleted \u2014 only paused.
+ * A product that has a paid order is never deleted — only paused.
  */
 export default function Danger({ onChanged }) {
   const [demo, setDemo] = useState([]);
@@ -41,7 +41,7 @@ export default function Danger({ onChanged }) {
     setError(null);
     setOk(null);
     try {
-      // Never delete a product that has a paid order \u2014 pause it instead.
+      // Never delete a product that has a paid order — pause it instead.
       const { data: paidItems } = await supabase
         .from('order_items')
         .select('product_id, orders!inner(status)')
@@ -152,7 +152,7 @@ export default function Danger({ onChanged }) {
             onClick={wipeDemo}
             className="btn bg-bad text-white hover:bg-[#9A1D13]"
           >
-            {busy ? <><Spinner /> Working\u2026</> : 'Wipe demo products'}
+            {busy ? <><Spinner /> Working…</> : 'Wipe demo products'}
           </button>
         </div>
       </section>
@@ -175,8 +175,8 @@ export default function Danger({ onChanged }) {
                 <div className="min-w-0">
                   <p className="line-clamp-1 text-[13px] font-medium">{p.title}</p>
                   <p className="text-[11.5px] text-muted">
-                    {naira(p.item_price)} \u00b7 {p.quantity} in this cycle
-                    {p.is_demo ? ' \u00b7 demo' : ''}
+                    {naira(p.item_price)} · {p.quantity} in this cycle
+                    {p.is_demo ? ' · demo' : ''}
                   </p>
                 </div>
                 <button type="button" disabled={busy} onClick={() => pause(p)} className="btn-quiet btn-sm">
@@ -216,7 +216,7 @@ function PausedList({ busy, onResume }) {
             <div className="min-w-0">
               <p className="line-clamp-1 text-[13px] font-medium">{p.title}</p>
               <p className="text-[11.5px] text-muted">
-                {p.status} \u00b7 {p.quantity} left
+                {p.status} · {p.quantity} left
               </p>
             </div>
             <button type="button" disabled={busy} onClick={() => onResume(p)} className="btn-quiet btn-sm">

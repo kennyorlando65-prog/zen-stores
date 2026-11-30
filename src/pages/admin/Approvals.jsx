@@ -7,7 +7,7 @@ import { logAction } from './log';
 
 /**
  * Approvals queue. Every vendor upload lands here. The admin sets the final
- * customer price and the service fee, and sees the AI duplicate suggestion \u2014
+ * customer price and the service fee, and sees the AI duplicate suggestion —
  * which is advisory only and never decides anything.
  */
 export default function Approvals({ onChanged }) {
@@ -86,14 +86,14 @@ export default function Approvals({ onChanged }) {
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-1 text-[13.5px] font-medium">{p.title}</p>
                 <p className="mt-0.5 text-[11.5px] text-muted">
-                  {p.profiles?.full_name || p.profiles?.email || 'Vendor'} \u00b7 cost {naira(p.cost_price)} \u00b7
-                  profit {naira(p.vendor_profit)} \u00b7{' '}
-                  {p.ship_type === 'sea_cbm' ? `${p.cbm} CBM` : kg(p.weight_kg)} \u00b7{' '}
+                  {p.profiles?.full_name || p.profiles?.email || 'Vendor'} · cost {naira(p.cost_price)} ·
+                  profit {naira(p.vendor_profit)} ·{' '}
+                  {p.ship_type === 'sea_cbm' ? `${p.cbm} CBM` : kg(p.weight_kg)} ·{' '}
                   {laneLabel(p.ship_type, p.origin, p.destination)}
                 </p>
                 {p.ai_duplicate_of && (
                   <p className="mt-1 text-[11.5px] font-medium text-warn">
-                    \u26a0 AI suggests this may duplicate an existing listing
+                    ⚠ AI suggests this may duplicate an existing listing
                   </p>
                 )}
               </div>
@@ -156,7 +156,7 @@ function ReviewForm({ product, settings, categories, busy, onApprove, onReject }
     <div className="border-t border-line bg-cream/60 p-4">
       {product.ai_note && (
         <div className="mb-3">
-          <Notice tone="warn" title="AI suggestion \u2014 you decide">
+          <Notice tone="warn" title="AI suggestion — you decide">
             {product.ai_note}
           </Notice>
         </div>
@@ -183,7 +183,7 @@ function ReviewForm({ product, settings, categories, busy, onApprove, onReject }
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-4">
-        <Field label="Final price (\u20a6)" htmlFor={`p-${product.id}`} hint={`Suggested ${naira(suggested)}`}>
+        <Field label="Final price (₦)" htmlFor={`p-${product.id}`} hint={`Suggested ${naira(suggested)}`}>
           <input id={`p-${product.id}`} type="number" min="0" value={price} onChange={(e) => setPrice(e.target.value)} className="field" />
         </Field>
         <Field label="Service fee %" htmlFor={`f-${product.id}`}>
@@ -252,7 +252,7 @@ function ReviewForm({ product, settings, categories, busy, onApprove, onReject }
           }
           className="btn-primary btn-sm"
         >
-          {busy ? <><Spinner /> Saving\u2026</> : 'Approve and publish'}
+          {busy ? <><Spinner /> Saving…</> : 'Approve and publish'}
         </button>
         <button type="button" disabled={busy} onClick={onReject} className="btn-ghost btn-sm">
           Reject
