@@ -1,7 +1,7 @@
 // Supabase Edge Function: send-email
 //
 // Drains the email_log queue and sends each queued message through Resend.
-// Until RESEND_API_KEY is set, rows stay 'queued' and the site keeps working \u2014
+// Until RESEND_API_KEY is set, rows stay 'queued' and the site keeps working —
 // receipts still generate and download from the tracking page.
 //
 // Deploy:  supabase functions deploy send-email
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       ok: true,
       sent: 0,
       queued: queued.length,
-      note: 'RESEND_API_KEY is not set \u2014 messages stay queued. Receipts still download from the order page.',
+      note: 'RESEND_API_KEY is not set — messages stay queued. Receipts still download from the order page.',
     });
   }
 

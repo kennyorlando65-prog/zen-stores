@@ -4,7 +4,7 @@ A pre-order storefront for buying products from Pinduoduo (China) and shipping t
 
 Customers see **one store, one product, one price**. Behind the scenes multiple vendors upload
 listings; the main admin approves them and sets the final customer price. There is no vendor
-payout system \u2014 money moves on WhatsApp.
+payout system — money moves on WhatsApp.
 
 - **Frontend:** React 18 + Vite + Tailwind, mobile-first
 - **Backend:** Supabase (Postgres, Auth, Row Level Security, Edge Functions)
@@ -22,8 +22,8 @@ app/
     components/       header, footer, product card, price breakdown, cycle banner
     lib/              supabase client, pricing engine, cart, auth, receipt PDF
   supabase/
-    migrations/       0001 schema \u00b7 0002 seed \u00b7 0003 order lookup \u00b7 0004 RLS fixes
-    functions/        duplicate-check (Gemini) \u00b7 send-email (Resend) \u00b7 admin-create-user
+    migrations/       0001 schema · 0002 seed · 0003 order lookup · 0004 RLS fixes
+    functions/        duplicate-check (Gemini) · send-email (Resend) · admin-create-user
 ```
 
 **Full setup, accounts, pricing rules, admin panel and security notes are in
@@ -59,7 +59,7 @@ suggests duplicates but never decides. A database trigger stops a vendor publish
 their own listing, so the rule holds even if a policy is loosened by mistake.
 
 **2. Every naira is computed on the server.** `place_order()` in Postgres builds the total from
-four lines \u2014 item + service fee + shipping + local courier. The browser only previews the same
+four lines — item + service fee + shipping + local courier. The browser only previews the same
 arithmetic. If the two ever disagree, the server wins.
 
 ---
@@ -84,4 +84,4 @@ sharing freight) and for the required pitch copy.
   provider's server-side verification webhook.
 - **Gemini** needs a real key at deploy time; without one the duplicate check writes a visible
   "did not run" note instead of silently passing.
-- **No vendor payouts.** By design \u2014 money moves on WhatsApp.
+- **No vendor payouts.** By design — money moves on WhatsApp.

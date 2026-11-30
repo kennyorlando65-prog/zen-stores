@@ -1,6 +1,6 @@
 // Supabase Edge Function: duplicate-check
 //
-// Runs server-side with GEMINI_API_KEY in the environment \u2014 the key never
+// Runs server-side with GEMINI_API_KEY in the environment — the key never
 // reaches the browser. It compares a newly uploaded product against existing
 // listings and writes an advisory note onto the product row.
 //
@@ -61,14 +61,14 @@ Deno.serve(async (req) => {
         .from('products')
         .update({
           ai_note:
-            'Duplicate check did not run \u2014 GEMINI_API_KEY is not set on the server. Review this listing manually.',
+            'Duplicate check did not run — GEMINI_API_KEY is not set on the server. Review this listing manually.',
         })
         .eq('id', product_id);
       return json({ ok: true, ran: false, reason: 'no_api_key' });
     }
 
     const catalogue = (existing || [])
-      .map((p, i) => `${i + 1}. "${p.title}" \u2014 ${p.pinduoduo_url || 'no link'}`)
+      .map((p, i) => `${i + 1}. "${p.title}" — ${p.pinduoduo_url || 'no link'}`)
       .join('\n');
 
     const prompt = `You are helping a store avoid duplicate listings. One product must have exactly one listing at one price.
