@@ -5,18 +5,19 @@ import { useAuth } from '../lib/auth-context';
 import { Field, Notice, Spinner } from '../components/ui';
 
 /**
- * Customer sign-in: email + a 6-digit code sent to that email. No password.
- * Falls back to a clear message when email delivery is not configured yet.
+ * Customer sign-in: email + password.
+ *
+ * There is no email confirmation step — Supabase is configured with
+ * mailer_autoconfirm, so a new account is usable the moment it is created.
+ * A forgotten password is recovered through /forgot-password.
  */
 export default function SignIn() {
   const nav = useNavigate();
   const { user } = useAuth();
-  const [step, setStep] = useState('email');
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [info, setInfo] = useState(null);
 
   if (user) {
     return (
@@ -33,44 +34,40 @@ export default function SignIn() {
     );
   }
 
-  const sendCode = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setError(null);
-    setInfo(null);
     setBusy(true);
     try {
-      const { error: err } = await supabase.auth.signInWithOtp({
+      const { data, error: err } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
-        options: { shouldCreateUser: true },
+        password,
       });
       if (err) throw err;
-      setStep('code');
-      setInfo('If that address is valid, a 6-digit code is on its way. It expires in an hour.');
-    } catch (err) {
-      setError(
-        err.message?.includes('rate limit')
-          ? 'Too many attempts. Wait a minute and try again.'
-          : err.message || 'Could not send the code.'
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
 
-  const verify = async (e) => {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    try {
-      const { error: err } = await supabase.auth.verifyOtp({
-        email: email.trim().toLowerCase(),
-        token: code.trim(),
-        type: 'email',
-      });
-      if (err) throw err;
+      // A vendor who signed up but has not been approved yet must not be
+      // treated as a live account. Tell them plainly instead of letting them
+      // wander into a customer view with no explanation.
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (prof?.role === 'pending') {
+        await supabase.auth.signOut();
+        throw new Error(
+          'Your vendor application is still waiting for approval. You will be able to sign in once an admin approves it.'
+        );
+      }
+
       nav('/account');
     } catch (err) {
-      setError(err.message || 'That code did not work. Check it and try again.');
+      setError(
+        err.message?.includes('Invalid login credentials')
+          ? 'That email and password do not match an account.'
+          : err.message || 'Could not sign in.'
+      );
     } finally {
       setBusy(false);
     }
@@ -82,8 +79,7 @@ export default function SignIn() {
         <p className="eyebrow mb-2">Sign in</p>
         <h1 className="h2 mb-2">Your orders, in one place</h1>
         <p className="mb-6 text-sm leading-relaxed text-muted">
-          We send a 6-digit code to your email — no password to remember. Use the same email you
-          gave at checkout and your orders appear automatically.
+          Use the same email you gave at checkout and your orders appear automatically.
         </p>
 
         {error && (
@@ -91,64 +87,49 @@ export default function SignIn() {
             <Notice tone="bad">{error}</Notice>
           </div>
         )}
-        {info && (
-          <div className="mb-4">
-            <Notice tone="ok">{info}</Notice>
-          </div>
-        )}
 
-        {step === 'email' ? (
-          <form onSubmit={sendCode} className="card space-y-4 p-5">
-            <Field label="Email address" htmlFor="email">
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="field"
-                autoComplete="email"
-                placeholder="you@email.com"
-              />
-            </Field>
-            <button type="submit" disabled={busy} className="btn-primary w-full">
-              {busy ? <><Spinner /> Sending…</> : 'Send me a code'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={verify} className="card space-y-4 p-5">
-            <Field label="6-digit code" htmlFor="code" hint={`Sent to ${email}`}>
-              <input
-                id="code"
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="field text-center font-mono text-[20px] tracking-[0.3em]"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="000000"
-              />
-            </Field>
-            <button type="submit" disabled={busy || code.length < 6} className="btn-primary w-full">
-              {busy ? <><Spinner /> Checking…</> : 'Sign in'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStep('email');
-                setCode('');
-                setInfo(null);
-              }}
-              className="btn-quiet w-full"
-            >
-              Use a different email
-            </button>
-          </form>
-        )}
+        <form onSubmit={submit} className="card space-y-4 p-5">
+          <Field label="Email address" htmlFor="email">
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field"
+              autoComplete="email"
+              placeholder="you@email.com"
+            />
+          </Field>
+          <Field label="Password" htmlFor="password">
+            <input
+              id="password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="field"
+              autoComplete="current-password"
+            />
+          </Field>
+          <button type="submit" disabled={busy} className="btn-primary w-full">
+            {busy ? <><Spinner /> Signing in…</> : 'Sign in'}
+          </button>
+        </form>
 
-        <p className="mt-5 text-center text-[12.5px] text-muted">
-          Staff? <Link to="/staff" className="font-medium text-accent-dark hover:underline">Admin and vendor sign-in</Link>
-        </p>
+        <div className="mt-5 flex flex-col items-center gap-2 text-center text-[12.5px] text-muted">
+          <p>
+            New here?{' '}
+            <Link to="/signup" className="font-medium text-accent-dark hover:underline">
+              Create an account
+            </Link>
+          </p>
+          <p>
+            <Link to="/forgot-password" className="font-medium text-accent-dark hover:underline">
+              Forgot your password?
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -11,7 +11,11 @@ import Order from './pages/Order';
 import Track from './pages/Track';
 import Account from './pages/Account';
 import SignIn from './pages/SignIn';
+import SignUp from './pages/SignUp';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import StaffSignIn from './pages/StaffSignIn';
+import VendorSignUp from './pages/VendorSignUp';
 import ChangePassword from './pages/ChangePassword';
 import Vendor from './pages/Vendor';
 import Admin from './pages/Admin';
@@ -51,8 +55,12 @@ export default function App() {
           <Route path="/track" element={<Track />} />
           <Route path="/account" element={<Account />} />
           <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/staff" element={<StaffSignIn />} />
           <Route path="/staff/password" element={<ChangePassword />} />
+          <Route path="/vendor/signup" element={<VendorSignUp />} />
           <Route path="/vendor" element={<Vendor />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/how-it-works" element={<HowItWorks />} />

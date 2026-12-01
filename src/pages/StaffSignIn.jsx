@@ -4,19 +4,19 @@ import { supabase } from '../lib/supabase';
 import { Field, Notice, Spinner } from '../components/ui';
 
 /**
- * Staff sign-in: email + password, then a 6-digit code for admins.
- * The admin panel lives at a non-obvious path (/staff, not /admin) and the
- * second factor is enforced here before the panel will render.
+ * The single staff entrance. Admin and vendor both sign in here; the role on
+ * the profile decides where they land. There is no second factor — the email
+ * OTP flow was removed when the site moved to email + password.
+ *
+ * A 'pending' vendor is refused with a clear message rather than being let
+ * into a dashboard the RLS policies would then deny.
  */
 export default function StaffSignIn() {
   const nav = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
-  const [step, setStep] = useState('password');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [info, setInfo] = useState(null);
 
   const signIn = async (e) => {
     e.preventDefault();
@@ -31,56 +31,37 @@ export default function StaffSignIn() {
 
       const { data: prof } = await supabase
         .from('profiles')
-        .select('role, must_change_password')
+        .select('role, must_change_password, is_active')
         .eq('id', data.user.id)
         .maybeSingle();
 
       if (!prof || (prof.role !== 'admin' && prof.role !== 'vendor')) {
         await supabase.auth.signOut();
+        if (prof?.role === 'pending') {
+          throw new Error(
+            'Your vendor application is still waiting for approval. An admin will approve it before you can sign in.'
+          );
+        }
         throw new Error('This account is not a staff account.');
       }
 
-      if (prof.role === 'admin') {
-        const { error: otpErr } = await supabase.auth.signInWithOtp({
-          email: email.trim().toLowerCase(),
-          options: { shouldCreateUser: false },
-        });
-        if (otpErr) {
-          // If OTP delivery is not configured, do not lock the owner out of
-          // their own panel — say so plainly and continue.
-          setInfo(
-            'Signed in. Two-factor email delivery is not configured yet, so the code step was skipped. Turn it on in Supabase Auth before going live.'
-          );
-          nav(prof.must_change_password ? '/staff/password' : '/admin');
-          return;
-        }
-        setStep('mfa');
-        setInfo('A 6-digit code has been sent to your email.');
+      if (prof.is_active === false) {
+        await supabase.auth.signOut();
+        throw new Error('This account has been disabled. Contact the store owner.');
+      }
+
+      if (prof.must_change_password) {
+        nav('/staff/password');
         return;
       }
 
-      nav(prof.must_change_password ? '/staff/password' : '/vendor');
+      nav(prof.role === 'admin' ? '/admin' : '/vendor');
     } catch (err) {
-      setError(err.message || 'Could not sign in.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const verify = async (e) => {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    try {
-      const { error: err } = await supabase.auth.verifyOtp({
-        email: email.trim().toLowerCase(),
-        token: code.trim(),
-        type: 'email',
-      });
-      if (err) throw err;
-      nav('/admin');
-    } catch (err) {
-      setError(err.message || 'That code did not work.');
+      setError(
+        err.message?.includes('Invalid login credentials')
+          ? 'That email and password do not match an account.'
+          : err.message || 'Could not sign in.'
+      );
     } finally {
       setBusy(false);
     }
@@ -92,63 +73,52 @@ export default function StaffSignIn() {
         <p className="eyebrow mb-2">Staff</p>
         <h1 className="h2 mb-2">Admin & vendor sign-in</h1>
         <p className="mb-6 text-sm leading-relaxed text-muted">
-          This is the staff entrance. Customers sign in with an email code instead.
+          This is the staff entrance. Customers sign in from the shop.
         </p>
 
         {error && <div className="mb-4"><Notice tone="bad">{error}</Notice></div>}
-        {info && <div className="mb-4"><Notice tone="ok">{info}</Notice></div>}
 
-        {step === 'password' ? (
-          <form onSubmit={signIn} className="card space-y-4 p-5">
-            <Field label="Email" htmlFor="s-email">
-              <input
-                id="s-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="field"
-                autoComplete="username"
-              />
-            </Field>
-            <Field label="Password" htmlFor="s-pass">
-              <input
-                id="s-pass"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="field"
-                autoComplete="current-password"
-              />
-            </Field>
-            <button type="submit" disabled={busy} className="btn-dark w-full">
-              {busy ? <><Spinner /> Signing in…</> : 'Sign in'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={verify} className="card space-y-4 p-5">
-            <Field label="6-digit code" htmlFor="s-code" hint={`Sent to ${email}`}>
-              <input
-                id="s-code"
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="field text-center font-mono text-[20px] tracking-[0.3em]"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="000000"
-              />
-            </Field>
-            <button type="submit" disabled={busy || code.length < 6} className="btn-dark w-full">
-              {busy ? <><Spinner /> Checking…</> : 'Enter the panel'}
-            </button>
-          </form>
-        )}
+        <form onSubmit={signIn} className="card space-y-4 p-5">
+          <Field label="Email" htmlFor="s-email">
+            <input
+              id="s-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field"
+              autoComplete="username"
+            />
+          </Field>
+          <Field label="Password" htmlFor="s-pass">
+            <input
+              id="s-pass"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="field"
+              autoComplete="current-password"
+            />
+          </Field>
+          <button type="submit" disabled={busy} className="btn-dark w-full">
+            {busy ? <><Spinner /> Signing in…</> : 'Sign in'}
+          </button>
+        </form>
 
-        <p className="mt-5 text-center text-[12.5px] text-muted">
-          Customer? <Link to="/signin" className="font-medium text-accent-dark hover:underline">Sign in with an email code</Link>
-        </p>
+        <div className="mt-5 flex flex-col items-center gap-2 text-center text-[12.5px] text-muted">
+          <p>
+            Want to sell on Zen Stores?{' '}
+            <Link to="/vendor/signup" className="font-medium text-accent-dark hover:underline">
+              Apply as a vendor
+            </Link>
+          </p>
+          <p>
+            <Link to="/forgot-password" className="font-medium text-accent-dark hover:underline">
+              Forgot your password?
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
