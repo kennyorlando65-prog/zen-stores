@@ -30,6 +30,12 @@ export default function Vendor() {
       nav('/staff', { replace: true });
       return;
     }
+    // A pending vendor has no dashboard yet. Send them back to the staff
+    // door rather than bouncing them to /admin, which would loop.
+    if (profile?.role === 'pending') {
+      nav('/staff', { replace: true });
+      return;
+    }
     if (!isVendor) {
       nav('/admin', { replace: true });
       return;
@@ -55,7 +61,7 @@ export default function Vendor() {
     return () => {
       alive = false;
     };
-  }, [user, isVendor, authLoading, nav]);
+  }, [user, isVendor, authLoading, nav, profile?.role]);
 
   const stats = useMemo(() => {
     const live = products.filter((p) => p.status === 'live').length;
