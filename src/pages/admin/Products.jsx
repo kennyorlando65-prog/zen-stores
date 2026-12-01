@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useStore } from '../../lib/store-context';
 import { naira, kg, laneLabel, ratePerKg, ratePerCbm } from '../../lib/pricing';
 import { Badge, Spinner, Notice, Field } from '../../components/ui';
+import ImageUploader from '../../components/ImageUploader';
 import { logAction } from './log';
 
 /**
@@ -16,10 +17,6 @@ import { logAction } from './log';
  * The original pasted text is kept in `description_raw`; the cleaned English
  * goes into `description`, which is what Product.jsx renders.
  */
-
-const BUCKET = 'product-images';
-const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
 
 const emptyForm = {
   title: '',
@@ -43,13 +40,12 @@ export default function Products({ onChanged }) {
   const { settings, categories } = useStore();
   const [form, setForm] = useState(emptyForm);
   const [images, setImages] = useState([]); // [{ url, path }]
-  const [uploading, setUploading] = useState(null); // { done, total, name }
+  const [uploading, setUploading] = useState(false);
   const [cleaning, setCleaning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [ok, setOk] = useState(null);
   const [recent, setRecent] = useState([]);
-  const fileRef = useRef(null);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -120,71 +116,6 @@ export default function Products({ onChanged }) {
       setError(err.message || 'The AI could not clean that description.');
     } finally {
       setCleaning(false);
-    }
-  };
-
-  // ---------- images: pick from phone/computer, upload ----------
-  const pickFiles = () => fileRef.current?.click();
-
-  const onFiles = async (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = ''; // let the same file be picked again
-    if (!files.length) return;
-
-    setError(null);
-    setOk(null);
-
-    // Validate everything up front so we do not half-upload a batch.
-    for (const f of files) {
-      if (!ALLOWED.includes(f.type)) {
-        setError(`"${f.name}" is not a JPG, PNG or WebP image.`);
-        return;
-      }
-      if (f.size > MAX_BYTES) {
-        setError(`"${f.name}" is ${(f.size / 1024 / 1024).toFixed(1)} MB. The limit is 5 MB.`);
-        return;
-      }
-    }
-
-    const added = [];
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      setUploading({ done: i, total: files.length, name: f.name });
-      try {
-        const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${crypto.randomUUID()}.${ext}`;
-
-        const { error: upErr } = await supabase.storage
-          .from(BUCKET)
-          .upload(path, f, { contentType: f.type, upsert: false });
-
-        if (upErr) throw upErr;
-
-        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
-        added.push({ url: pub.publicUrl, path });
-      } catch (err) {
-        setUploading(null);
-        setError(
-          `Could not upload "${f.name}": ${err.message || 'unknown error'}. ` +
-            (added.length ? `${added.length} image(s) did upload and were kept.` : '')
-        );
-        if (added.length) setImages((prev) => [...prev, ...added]);
-        return;
-      }
-    }
-
-    setUploading(null);
-    setImages((prev) => [...prev, ...added]);
-    setOk(`${added.length} image${added.length === 1 ? '' : 's'} uploaded.`);
-  };
-
-  const removeImage = async (img) => {
-    setImages((prev) => prev.filter((i) => i.path !== img.path));
-    // Best-effort cleanup; a failure here must not block the admin.
-    try {
-      await supabase.storage.from(BUCKET).remove([img.path]);
-    } catch {
-      /* orphaned object, harmless */
     }
   };
 
@@ -332,50 +263,14 @@ export default function Products({ onChanged }) {
         </div>
 
         {/* ---- images ---- */}
-        <div>
-          <p className="label">Photos</p>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            onChange={onFiles}
-            className="hidden"
-          />
-          <button type="button" onClick={pickFiles} disabled={!!uploading} className="btn-ghost btn-sm">
-            {uploading ? <><Spinner /> Uploading {uploading.done + 1} of {uploading.total}…</> : 'Choose photos'}
-          </button>
-          <p className="mt-1.5 text-[12px] text-muted">
-            JPG, PNG or WebP, up to 5 MB each. The first photo is the main one.
-          </p>
-
-          {images.length > 0 && (
-            <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-              {images.map((img, i) => (
-                <div key={img.path} className="relative">
-                  <img
-                    src={img.url}
-                    alt=""
-                    className="aspect-square w-full rounded-lg border border-line object-cover"
-                  />
-                  {i === 0 && (
-                    <span className="absolute left-1 top-1 rounded bg-ink/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
-                      Main
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeImage(img)}
-                    className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 text-[11px] font-bold text-bad shadow"
-                    aria-label="Remove photo"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ImageUploader
+          value={images}
+          onChange={setImages}
+          disabled={busy}
+          onError={setError}
+          onNotice={setOk}
+          onBusyChange={setUploading}
+        />
 
         {/* ---- commercial fields ---- */}
         <div className="grid gap-3 sm:grid-cols-4">
@@ -473,7 +368,7 @@ export default function Products({ onChanged }) {
           )}
         </div>
 
-        <button type="submit" disabled={busy || !!uploading} className="btn-primary w-full">
+        <button type="submit" disabled={busy || uploading} className="btn-primary w-full">
           {busy ? <><Spinner /> Saving…</> : 'Save and publish'}
         </button>
       </form>

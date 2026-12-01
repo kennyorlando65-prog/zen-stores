@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth-context';
 import { useStore } from '../lib/store-context';
 import { naira, kg, laneLabel, ORDER_STATUS_LABEL, statusTone } from '../lib/pricing';
 import { Badge, Spinner, Empty, Notice, Field, Tabs } from '../components/ui';
+import ImageUploader from '../components/ImageUploader';
 
 const TABS = [
   { value: 'products', label: 'My products' },
@@ -305,9 +306,10 @@ function UploadTab({ categories, vendorId, onDone }) {
     origin: 'gz',
     destination: 'lagos',
     category_id: '',
-    image: '',
     quantity: '10',
   });
+  const [images, setImages] = useState([]); // [{ url, path }]
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [ok, setOk] = useState(null);
@@ -333,7 +335,7 @@ function UploadTab({ categories, vendorId, onDone }) {
         origin: form.ship_type === 'sea_cbm' ? 'gz' : form.origin,
         destination: form.destination,
         category_id: form.category_id || null,
-        images: form.image.trim() ? [form.image.trim()] : [],
+        images: images.map((i) => i.url),
         quantity: Number(form.quantity) || 0,
         status: 'pending',
         service_fee_pct: 20,
@@ -354,7 +356,8 @@ function UploadTab({ categories, vendorId, onDone }) {
       }
 
       setOk('Uploaded. It is in the admin review queue and will not appear in the store until it is approved.');
-      setForm((f) => ({ ...f, title: '', description: '', pinduoduo_url: '', cost_price: '', vendor_profit: '', weight_kg: '', cbm: '', image: '' }));
+      setForm((f) => ({ ...f, title: '', description: '', pinduoduo_url: '', cost_price: '', vendor_profit: '', weight_kg: '', cbm: '' }));
+      setImages([]);
       setTimeout(onDone, 1600);
     } catch (err) {
       setError(err.message || 'Could not upload the product.');
@@ -388,9 +391,17 @@ function UploadTab({ categories, vendorId, onDone }) {
         <textarea id="v-desc" rows={3} value={form.description} onChange={set('description')} className="field" />
       </Field>
 
-      <Field label="Photo URL" htmlFor="v-img" hint="A direct image link. The admin can replace it.">
-        <input id="v-img" value={form.image} onChange={set('image')} className="field" />
-      </Field>
+      <ImageUploader
+        value={images}
+        onChange={setImages}
+        pathPrefix={vendorId}
+        removeFromStorage={false}
+        disabled={busy}
+        onError={setError}
+        onNotice={setOk}
+        onBusyChange={setUploading}
+        hint="JPG, PNG or WebP, up to 5 MB each. Pick them from your phone gallery or your computer. The first photo is the main one."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Cost price (₦)" htmlFor="v-cost">
@@ -454,7 +465,7 @@ function UploadTab({ categories, vendorId, onDone }) {
         )}
       </div>
 
-      <button type="submit" disabled={busy} className="btn-dark w-full">
+      <button type="submit" disabled={busy || uploading} className="btn-dark w-full">
         {busy ? <><Spinner /> Uploading…</> : 'Submit for approval'}
       </button>
     </form>
