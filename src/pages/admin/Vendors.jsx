@@ -16,7 +16,7 @@ export default function Vendors() {
     const { data, error: e } = await supabase
       .from('profiles')
       .select('*')
-      .in('role', ['vendor', 'admin'])
+      .in('role', ['vendor', 'admin', 'pending'])
       .order('created_at');
     if (e) setError(e.message);
     setRows(data || []);
@@ -79,6 +79,49 @@ export default function Vendors() {
     }
   };
 
+  // Approve a self-signed-up vendor: pending -> vendor. Only an admin can do
+  // this; the guard_profile_write trigger lets admins through and blocks
+  // everyone else from touching the role column.
+  const approve = async (p) => {
+    setBusy(true);
+    setError(null);
+    setOk(null);
+    try {
+      const { error: e } = await supabase
+        .from('profiles')
+        .update({ role: 'vendor', is_active: true })
+        .eq('id', p.id);
+      if (e) throw e;
+      await logAction('Approved vendor application', 'profile', p.id, { email: p.email });
+      setOk(`${p.full_name || p.email} is now an approved vendor.`);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reject = async (p) => {
+    setBusy(true);
+    setError(null);
+    setOk(null);
+    try {
+      const { error: e } = await supabase
+        .from('profiles')
+        .update({ is_active: false })
+        .eq('id', p.id);
+      if (e) throw e;
+      await logAction('Rejected vendor application', 'profile', p.id, { email: p.email });
+      setOk(`${p.full_name || p.email} was rejected and cannot sign in.`);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="grid place-items-center py-16">
@@ -107,9 +150,31 @@ export default function Vendors() {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge tone={p.role === 'admin' ? 'accent' : 'neutral'}>{p.role}</Badge>
+                  <Badge tone={p.role === 'admin' ? 'accent' : p.role === 'pending' ? 'warn' : 'neutral'}>
+                    {p.role === 'pending' ? 'Pending approval' : p.role}
+                  </Badge>
                   <Badge tone={p.is_active ? 'ok' : 'bad'}>{p.is_active ? 'Active' : 'Disabled'}</Badge>
-                  {p.role !== 'admin' && (
+                  {p.role === 'pending' && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => approve(p)}
+                        className="btn-dark btn-sm"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => reject(p)}
+                        className="btn-quiet btn-sm"
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
+                  {p.role !== 'admin' && p.role !== 'pending' && (
                     <button
                       type="button"
                       disabled={busy}

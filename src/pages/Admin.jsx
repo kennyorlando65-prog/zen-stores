@@ -50,6 +50,12 @@ export default function Admin() {
       nav('/staff', { replace: true });
       return;
     }
+    // A pending vendor is not an admin and has no dashboard; send them to the
+    // staff door instead of /vendor, which would loop.
+    if (profile?.role === 'pending') {
+      nav('/staff', { replace: true });
+      return;
+    }
     if (!isAdmin) {
       nav('/vendor', { replace: true });
       return;
@@ -70,7 +76,7 @@ export default function Admin() {
     return () => {
       alive = false;
     };
-  }, [user, isAdmin, authLoading, nav]);
+  }, [user, isAdmin, authLoading, nav, profile?.role]);
 
   const tabs = useMemo(
     () =>
