@@ -7,6 +7,7 @@ import { naira, ORDER_STATUS_LABEL, statusTone } from '../lib/pricing';
 import { Badge, Spinner, Empty, Notice, Tabs } from '../components/ui';
 
 import Approvals from './admin/Approvals';
+import Products from './admin/Products';
 import Orders from './admin/Orders';
 import Payments from './admin/Payments';
 import Settings from './admin/Settings';
@@ -17,6 +18,7 @@ import Danger from './admin/Danger';
 const TABS = [
   { value: 'overview', label: 'Overview' },
   { value: 'approvals', label: 'Approvals' },
+  { value: 'products', label: 'Products' },
   { value: 'orders', label: 'Orders' },
   { value: 'payments', label: 'Payments' },
   { value: 'cycles', label: 'Cycles' },
@@ -137,6 +139,7 @@ export default function Admin() {
         <Overview counts={counts} recent={recent} settings={settings} onGo={setTab} />
       )}
       {tab === 'approvals' && <Approvals onChanged={loadCounts} />}
+      {tab === 'products' && <Products onChanged={loadCounts} />}
       {tab === 'orders' && <Orders onChanged={loadCounts} />}
       {tab === 'payments' && <Payments onChanged={loadCounts} />}
       {tab === 'cycles' && <Cycles />}
