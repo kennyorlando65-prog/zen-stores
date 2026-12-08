@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useCart } from '../lib/cart-context';
 import { useStore } from '../lib/store-context';
 import { useAuth } from '../lib/auth-context';
-import { naira, kg, laneLabel, priceCart, COURIER_AREAS, courierRate } from '../lib/pricing';
+import { naira, kg, laneLabel, priceCart, COURIER_AREAS, courierRate, shippingRateNote, cartRate, JOIN_ANY_BATCH } from '../lib/pricing';
 import PriceBreakdown from '../components/PriceBreakdown';
 import { Empty, Notice, Field, Spinner } from '../components/ui';
 
@@ -22,9 +22,13 @@ export default function Checkout() {
     city: '',
     courier_area: 'lagos_mainland',
     referral_code: '',
+    refund_bank: '',
+    refund_account_number: '',
+    refund_account_name: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [joinBatch, setJoinBatch] = useState(false);
 
   const priced = useMemo(
     () => priceCart(settings, cart, form.courier_area),
@@ -69,6 +73,10 @@ export default function Checkout() {
         p_city: form.city.trim(),
         p_courier_area: form.courier_area,
         p_referral_code: form.referral_code.trim() || null,
+        p_join_batch: joinBatch ? JOIN_ANY_BATCH : null,
+        p_refund_bank: form.refund_bank.trim() || null,
+        p_refund_account_number: form.refund_account_number.trim() || null,
+        p_refund_account_name: form.refund_account_name.trim() || null,
       });
 
       if (rpcError) throw new Error(rpcError.message);
@@ -193,6 +201,46 @@ export default function Checkout() {
           </div>
 
           <div className="card p-5">
+            <p className="mb-1 text-[13px] font-semibold">Refund account</p>
+            <p className="mb-3 text-[11.5px] leading-relaxed text-muted">
+              Optional. If you give us these now, a refund can be paid straight away instead of us
+              having to ask you later. We never ask for a passport, an ID card or a selfie.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Bank" htmlFor="refund_bank">
+                <input
+                  id="refund_bank"
+                  value={form.refund_bank}
+                  onChange={set('refund_bank')}
+                  className="field"
+                  placeholder="GTBank"
+                />
+              </Field>
+              <Field label="Account number" htmlFor="refund_account_number">
+                <input
+                  id="refund_account_number"
+                  value={form.refund_account_number}
+                  onChange={set('refund_account_number')}
+                  className="field"
+                  inputMode="numeric"
+                  placeholder="0123456789"
+                />
+              </Field>
+            </div>
+            <div className="mt-4">
+              <Field label="Account name" htmlFor="refund_account_name">
+                <input
+                  id="refund_account_name"
+                  value={form.refund_account_name}
+                  onChange={set('refund_account_name')}
+                  className="field"
+                  placeholder="As it appears on the account"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="card p-5">
             <p className="mb-1 text-[13px] font-semibold">Referral code</p>
             <p className="mb-3 text-[11.5px] text-muted">Optional. Leave blank if you do not have one.</p>
             <input
@@ -247,6 +295,30 @@ export default function Checkout() {
               total={priced.total}
               title={null}
             />
+
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              {shippingRateNote(settings, cartRate(settings, cart))}
+            </p>
+
+            {priced.batches.some((b) => b.shipType !== 'sea_cbm') && (
+              <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-white px-3.5 py-3">
+                <input
+                  type="checkbox"
+                  checked={joinBatch}
+                  onChange={(e) => setJoinBatch(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                />
+                <span className="text-[12px] leading-relaxed">
+                  <span className="font-semibold">Share a kilogram with other buyers</span>
+                  <span className="mt-0.5 block text-[11.5px] text-muted">
+                    Freight is billed per kg, so a light item still pays for a whole one. If another
+                    paid order is going to {form.city || 'your city'} in the same shipping cycle, you
+                    share that kilogram and both pay less. If nobody joins, you pay the solo price —
+                    nothing is lost by ticking this.
+                  </span>
+                </span>
+              </label>
+            )}
 
             <button type="submit" disabled={submitting} className="btn-primary mt-4 w-full">
               {submitting ? (
