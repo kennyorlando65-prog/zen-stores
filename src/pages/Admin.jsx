@@ -13,6 +13,7 @@ import Payments from './admin/Payments';
 import Settings from './admin/Settings';
 import Cycles from './admin/Cycles';
 import Vendors from './admin/Vendors';
+import Customers from './admin/Customers';
 import Danger from './admin/Danger';
 
 const TABS = [
@@ -20,6 +21,7 @@ const TABS = [
   { value: 'approvals', label: 'Approvals' },
   { value: 'products', label: 'Products' },
   { value: 'orders', label: 'Orders' },
+  { value: 'customers', label: 'Customers' },
   { value: 'payments', label: 'Payments' },
   { value: 'cycles', label: 'Cycles' },
   { value: 'vendors', label: 'Vendors' },
@@ -141,6 +143,7 @@ export default function Admin() {
       {tab === 'approvals' && <Approvals onChanged={loadCounts} />}
       {tab === 'products' && <Products onChanged={loadCounts} />}
       {tab === 'orders' && <Orders onChanged={loadCounts} />}
+      {tab === 'customers' && <Customers />}
       {tab === 'payments' && <Payments onChanged={loadCounts} />}
       {tab === 'cycles' && <Cycles />}
       {tab === 'vendors' && <Vendors />}
