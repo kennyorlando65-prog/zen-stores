@@ -106,8 +106,13 @@ export default function ImageUploader({
   };
 
   const remove = async (img) => {
-    onChange(value.filter((i) => i.path !== img.path));
-    if (!removeFromStorage) return; // vendor: storage delete is admin-only
+    // Identity is the storage path when we have one, otherwise the URL.
+    // Existing images loaded for an edit have no path, so filtering on
+    // path alone would match every one of them and delete them all.
+    const same = (i) =>
+      img.path ? i.path === img.path : i.url === img.url;
+    onChange(value.filter((i) => !same(i)));
+    if (!removeFromStorage || !img.path) return; // nothing stored to delete
     // Best-effort cleanup; a failure here must not block the user.
     try {
       await supabase.storage.from(BUCKET).remove([img.path]);
@@ -146,7 +151,7 @@ export default function ImageUploader({
       {value.length > 0 && (
         <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
           {value.map((img, i) => (
-            <div key={img.path} className="relative">
+            <div key={img.path || img.url} className="relative">
               <img
                 src={img.url}
                 alt=""

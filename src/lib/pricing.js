@@ -191,3 +191,55 @@ export function statusTone(status) {
   if (['awaiting_payment', 'part_payment'].includes(status)) return 'warn';
   return 'neutral';
 }
+
+/**
+ * The required shipping-rate note. The rate is interpolated from the
+ * admin's saved settings, never hard-coded, so it stays true when the
+ * rate changes. Shown under the shipping line at checkout.
+ */
+export function shippingRateNote(settings, rate) {
+  const r = Number(rate || 0);
+  return (
+    `Shipping is calculated at the current rate of ${naira(r)}/kg. ` +
+    'Rates are reviewed periodically and may change for future orders — ' +
+    'the rate shown at checkout is the rate you pay.'
+  );
+}
+
+/** The rate a cart's first line would use, for the note above. */
+export function cartRate(settings, cart) {
+  const first = (cart || []).find((l) => l.product?.ship_type !== 'sea_cbm');
+  if (!first || !settings) return 0;
+  const p = first.product;
+  return ratePerKg(settings, p.ship_type, p.origin, p.destination);
+}
+
+/**
+ * The sentinel the server reads as "start or join the batch for my
+ * route and city". The first customer to send it creates the batch.
+ */
+export const JOIN_ANY_BATCH = '00000000-0000-0000-0000-000000000000';
+
+/** Round a weight up to the billing step, mirroring public.billed_kg(). */
+export function billedKg(weight, step = 1) {
+  const w = Number(weight || 0);
+  const s = Number(step || 1) || 1;
+  if (w <= 0) return 0;
+  return Math.ceil(w / s) * s;
+}
+
+/** Human label for a consolidation quote, used on the product page. */
+export function consolidationLabel(quote) {
+  if (!quote || !quote.supported) return null;
+  const solo = Number(quote.solo?.cost || 0);
+  const cons = Number(quote.consolidated?.cost || 0);
+  const saving = Number(quote.consolidated?.saving || 0);
+  return {
+    solo,
+    consolidated: cons,
+    saving,
+    hasSaving: saving > 0,
+    members: Number(quote.batch?.member_count || 0),
+    stepKg: Number(quote.step_kg || 1),
+  };
+}
