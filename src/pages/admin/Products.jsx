@@ -7,7 +7,7 @@ import ImageUploader from '../../components/ImageUploader';
 import { logAction } from './log';
 
 /**
- * Admin product creation.
+ * Admin product creation and editing.
  *
  * The admin pastes the raw Pinduoduo text (often Chinese), asks Gemini to clean
  * it into customer-facing English, picks photos from their phone or computer,
@@ -16,6 +16,11 @@ import { logAction } from './log';
  *
  * The original pasted text is kept in `description_raw`; the cleaned English
  * goes into `description`, which is what Product.jsx renders.
+ *
+ * EDITING: any product can be edited regardless of status. Admin-created
+ * products insert as 'live' and never enter the Approvals queue, so before
+ * this the only screen that could edit a product was one a live listing
+ * never reached — a typo in a live listing could not be fixed.
  */
 
 const emptyForm = {
@@ -46,6 +51,9 @@ export default function Products({ onChanged }) {
   const [error, setError] = useState(null);
   const [ok, setOk] = useState(null);
   const [recent, setRecent] = useState([]);
+  // null = creating a new product; an id = editing that product.
+  const [editingId, setEditingId] = useState(null);
+  const [deleting, setDeleting] = useState(null);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -54,13 +62,112 @@ export default function Products({ onChanged }) {
       .from('products')
       .select('id, title, status, images, item_price, created_at')
       .order('created_at', { ascending: false })
-      .limit(8);
+      .limit(20);
     setRecent(data || []);
   };
 
   useEffect(() => {
     loadRecent();
   }, []);
+
+  // ---------- edit: load a product into the same form ----------
+  const startEdit = async (id) => {
+    setError(null);
+    setOk(null);
+    const { data, error: e } = await supabase
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (e || !data) {
+      setError(e?.message || 'Could not load that product.');
+      return;
+    }
+    setEditingId(id);
+    setForm({
+      title: data.title || '',
+      description_raw: data.description_raw || '',
+      description: data.description || '',
+      category_id: data.category_id || '',
+      pinduoduo_url: data.pinduoduo_url || '',
+      cost_price: data.cost_price ?? '',
+      vendor_profit: data.vendor_profit ?? '',
+      service_fee_pct: data.service_fee_pct ?? '20',
+      item_price: data.item_price ?? '',
+      weight_kg: data.weight_kg ?? '',
+      cbm: data.cbm ?? '',
+      ship_type: data.ship_type || 'air',
+      origin: data.origin || 'gz',
+      destination: data.destination || 'lagos',
+      quantity: data.quantity ?? '0',
+    });
+    setImages((data.images || []).map((url) => ({ url, path: null })));
+    setOk(`Editing “${data.title}”. Change what you need, then save.`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setImages([]);
+    setError(null);
+    setOk(null);
+  };
+
+  // ---------- delete ----------
+  const remove = async (p) => {
+    setError(null);
+    setOk(null);
+    setDeleting(p.id);
+    try {
+      // Check for order history first so the message is useful rather
+      // than a raw trigger error.
+      const { count } = await supabase
+        .from('order_items')
+        .select('id', { count: 'exact', head: true })
+        .eq('product_id', p.id);
+
+      if (count && count > 0) {
+        throw new Error(
+          `“${p.title}” appears on ${count} order(s), so it cannot be deleted. Pause it instead — the order history stays intact.`
+        );
+      }
+
+      const { error: delErr } = await supabase.from('products').delete().eq('id', p.id);
+      if (delErr) throw delErr;
+
+      await logAction('Deleted product', 'product', p.id, { title: p.title });
+      setOk(`“${p.title}” was deleted.`);
+      if (editingId === p.id) cancelEdit();
+      await loadRecent();
+      onChanged?.();
+    } catch (err) {
+      setError(err.message || 'Could not delete that product.');
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  // ---------- pause / resume ----------
+  const togglePause = async (p) => {
+    setError(null);
+    setOk(null);
+    const next = p.status === 'paused' ? 'live' : 'paused';
+    const { error: e } = await supabase
+      .from('products')
+      .update({ status: next, updated_at: new Date().toISOString() })
+      .eq('id', p.id);
+    if (e) {
+      setError(e.message);
+      return;
+    }
+    await logAction(next === 'paused' ? 'Paused product' : 'Resumed product', 'product', p.id, {
+      title: p.title,
+    });
+    setOk(`“${p.title}” is now ${next}.`);
+    await loadRecent();
+    onChanged?.();
+  };
 
   // ---------- AI: clean the pasted description ----------
   const clean = async () => {
@@ -149,12 +256,35 @@ export default function Products({ onChanged }) {
         destination: form.destination,
         quantity: Number(form.quantity) || 0,
         images: images.map((i) => i.url),
-        status: 'live',
       };
+
+      if (editingId) {
+        // Edit: never touch status here. A paused listing stays paused,
+        // and a live one stays live. Status is changed by the pause
+        // button, which is a separate, logged action.
+        const { error: updErr } = await supabase
+          .from('products')
+          .update({ ...payload, updated_at: new Date().toISOString() })
+          .eq('id', editingId);
+        if (updErr) throw updErr;
+
+        await logAction('Edited product', 'product', editingId, {
+          title: payload.title,
+          price: payload.item_price,
+        });
+
+        setOk('Saved. The storefront shows the new details now.');
+        setEditingId(null);
+        setForm(emptyForm);
+        setImages([]);
+        await loadRecent();
+        onChanged?.();
+        return;
+      }
 
       const { data, error: insErr } = await supabase
         .from('products')
-        .insert(payload)
+        .insert({ ...payload, status: 'live' })
         .select('id')
         .single();
       if (insErr) throw insErr;
@@ -193,10 +323,13 @@ export default function Products({ onChanged }) {
     <div className="space-y-6">
       <form onSubmit={save} className="card max-w-3xl space-y-4 p-5">
         <div>
-          <p className="text-[13px] font-semibold">Add a product</p>
+          <p className="text-[13px] font-semibold">
+            {editingId ? 'Edit product' : 'Add a product'}
+          </p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            Paste the raw Pinduoduo text, let the AI clean it into English, add photos, and save.
-            It goes live straight away.
+            {editingId
+              ? 'Change anything below and save. The listing keeps its current status.'
+              : 'Paste the raw Pinduoduo text, let the AI clean it into English, add photos, and save. It goes live straight away.'}
           </p>
         </div>
 
@@ -368,32 +501,74 @@ export default function Products({ onChanged }) {
           )}
         </div>
 
-        <button type="submit" disabled={busy || uploading} className="btn-primary w-full">
-          {busy ? <><Spinner /> Saving…</> : 'Save and publish'}
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="submit" disabled={busy || uploading} className="btn-primary flex-1">
+            {busy ? <><Spinner /> Saving…</> : editingId ? 'Save changes' : 'Save and publish'}
+          </button>
+          {editingId && (
+            <button type="button" onClick={cancelEdit} className="btn-ghost sm:w-40">
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
 
-      {/* ---- recently added ---- */}
+      {/* ---- all products ---- */}
       <div className="card max-w-3xl p-5">
-        <p className="mb-3 text-[13px] font-semibold">Recently added</p>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <p className="text-[13px] font-semibold">All products</p>
+          <p className="text-[11.5px] text-muted">{recent.length} listed</p>
+        </div>
         {recent.length === 0 ? (
-          <p className="text-[12.5px] text-muted">Nothing yet.</p>
+          <p className="text-[12.5px] text-muted">
+            Nothing yet. The store is empty until you add the first product.
+          </p>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="divide-y divide-line">
             {recent.map((p) => (
-              <li key={p.id} className="flex items-center gap-3">
+              <li key={p.id} className="flex flex-wrap items-center gap-3 py-2.5">
                 <div className="h-9 w-9 shrink-0 overflow-hidden rounded-md bg-sand">
                   {p.images?.[0] ? (
                     <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
                   ) : null}
                 </div>
                 <span className="min-w-0 flex-1 truncate text-[12.5px]">{p.title}</span>
-                <Badge tone={p.status === 'live' ? 'ok' : 'neutral'}>{p.status}</Badge>
+                <Badge tone={p.status === 'live' ? 'ok' : p.status === 'paused' ? 'warn' : 'neutral'}>
+                  {p.status}
+                </Badge>
                 <span className="tnum shrink-0 text-[12px] text-muted">{naira(p.item_price)}</span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(p.id)}
+                    className="rounded-lg border border-line px-2.5 py-1 text-[11.5px] font-medium hover:bg-sand"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => togglePause(p)}
+                    className="rounded-lg border border-line px-2.5 py-1 text-[11.5px] font-medium hover:bg-sand"
+                  >
+                    {p.status === 'paused' ? 'Resume' : 'Pause'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(p)}
+                    disabled={deleting === p.id}
+                    className="rounded-lg border border-line px-2.5 py-1 text-[11.5px] font-medium text-bad hover:bg-sand disabled:opacity-50"
+                  >
+                    {deleting === p.id ? 'Deleting…' : 'Delete'}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
         )}
+        <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+          A product that appears on an order cannot be deleted — pause it instead, so the order
+          history stays intact.
+        </p>
       </div>
     </div>
   );
