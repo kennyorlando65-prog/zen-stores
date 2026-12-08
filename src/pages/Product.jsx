@@ -13,6 +13,7 @@ import {
   lineServiceFee,
   courierRate,
   COURIER_AREAS,
+  consolidationLabel,
 } from '../lib/pricing';
 import PriceBreakdown from '../components/PriceBreakdown';
 import CycleBanner, { RateStrip } from '../components/CycleBanner';
@@ -31,6 +32,7 @@ export default function Product() {
   const [variant, setVariant] = useState({});
   const [area, setArea] = useState('lagos_mainland');
   const [added, setAdded] = useState(false);
+  const [quote, setQuote] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -59,6 +61,29 @@ export default function Product() {
       alive = false;
     };
   }, [id]);
+
+  // Solo vs consolidated freight for this item in the chosen city. The
+  // server computes it; the page never invents a saving.
+  useEffect(() => {
+    if (!product || product.ship_type === 'sea_cbm') {
+      setQuote(null);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      const { data, error: e } = await supabase.rpc('consolidation_quote', {
+        p_product_id: product.id,
+        p_qty: qty,
+        p_courier_area: area,
+        p_cycle_id: null,
+      });
+      if (!alive) return;
+      setQuote(e ? null : data);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [product, qty, area]);
 
   const variantLabel = useMemo(
     () =>
@@ -189,7 +214,9 @@ export default function Product() {
 
           <p className="mt-1 text-[12.5px] text-muted">
             {isCbm ? `${Number(product.cbm || 0)} CBM` : kg(product.weight_kg)} ·{' '}
-            {isCbm ? 'charged by volume' : 'charged on actual weight, no rounding up'}
+            {isCbm
+              ? 'charged by volume'
+              : `billed in ${settings?.billing_step_kg ?? 1} kg steps`}
           </p>
 
           <div className="mt-4">
@@ -277,7 +304,7 @@ export default function Product() {
                   ? 'includes clearance'
                   : product.ship_type === 'sea'
                   ? `sea minimum ${settings?.sea_min_kg ?? 20} kg per shipment`
-                  : 'actual weight, no rounding'
+                  : `billed in ${settings?.billing_step_kg ?? 1} kg steps`
               }
             />
           </div>
@@ -295,11 +322,61 @@ export default function Product() {
                 title="What you pay"
               />
               <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-                Shipping is charged on the actual weight of your item. There is no estimate to
-                adjust later and no top-up after checkout.
+                Shipping is charged on the actual weight of your item, rounded up to the next
+                billing step. There is no estimate to adjust later and no top-up after checkout.
               </p>
             </div>
           )}
+
+          {(() => {
+            const c = consolidationLabel(quote);
+            if (!c) return null;
+            return (
+              <div className="mt-4 rounded-xl2 border border-line bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[13px] font-semibold">Share a kilogram</p>
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                      {c.members > 0
+                        ? `${c.members} paid ${c.members === 1 ? 'order is' : 'orders are'} already sharing this route to ${COURIER_AREAS.find((a) => a.value === area)?.label || 'your city'}.`
+                        : 'No one is sharing this route yet. You would be the first — the batch opens when you order.'}
+                    </p>
+                  </div>
+                  <Badge tone="neutral">{c.stepKg} kg step</Badge>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl border border-line bg-sand/60 px-3 py-2.5">
+                    <p className="text-[10.5px] uppercase tracking-wider text-muted">On your own</p>
+                    <p className="tnum mt-0.5 text-[15px] font-semibold">{naira(c.solo)}</p>
+                  </div>
+                  <div className="rounded-xl border border-line bg-sand/60 px-3 py-2.5">
+                    <p className="text-[10.5px] uppercase tracking-wider text-muted">Sharing</p>
+                    <p className="tnum mt-0.5 text-[15px] font-semibold">{naira(c.consolidated)}</p>
+                  </div>
+                </div>
+
+                <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
+                  {c.hasSaving
+                    ? `Sharing puts your freight at ${naira(c.consolidated)}, which is ${naira(c.saving)} below the solo price. If nobody else joins, you pay the solo price — nothing is lost by choosing to share.`
+                    : 'Sharing costs the same as going alone right now, because your item already fills the billed kilogram. It only comes down when a lighter item joins you.'}
+                </p>
+              </div>
+            );
+          })()}
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {[
+              ['Pay in full', 'No deposit, no balance'],
+              ['Real landed cost', 'Shown before you pay'],
+              ['Tracked', 'Status at every stage'],
+            ].map(([t, s]) => (
+              <div key={t} className="rounded-xl border border-line bg-white px-2.5 py-2.5 text-center">
+                <p className="text-[11.5px] font-semibold leading-tight">{t}</p>
+                <p className="mt-0.5 text-[10.5px] leading-tight text-muted">{s}</p>
+              </div>
+            ))}
+          </div>
 
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
             <button
@@ -352,6 +429,30 @@ export default function Product() {
           </div>
         </div>
       </div>
+
+      {/* Sticky buy bar — mobile only. On a phone the CTA otherwise sits
+          below the whole price table, so the buy action is always one tap
+          away. Hidden on lg where the inline buttons are already visible. */}
+      {calc && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10.5px] uppercase tracking-wider text-muted">Total landed</p>
+              <p className="tnum text-[17px] font-semibold leading-tight">{naira(calc.total)}</p>
+            </div>
+            <button
+              type="button"
+              disabled={soldOut}
+              onClick={() => onAdd(true)}
+              className="btn-primary shrink-0 px-6"
+            >
+              {soldOut ? 'Sold out' : 'Buy now'}
+            </button>
+          </div>
+        </div>
+      )}
+      {/* Spacer so the bar never covers the last block of content. */}
+      {calc && <div className="h-20 lg:hidden" aria-hidden="true" />}
     </div>
   );
 }
